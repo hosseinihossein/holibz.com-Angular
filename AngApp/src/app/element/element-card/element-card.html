@@ -1,0 +1,89 @@
+<mat-card appearance="outlined" [class.showBorder]="editMode()||moreMenuOpened()"
+    [class.fade]="elementInfoModel().deleted">
+    <mat-card-header [style.paddingTop.px]="editMode() ? 16 : 0" [style.paddingBottom.px]="editMode() ? 16 : 0">
+        @if(editMode()){
+        <button matIconButton class="dragBtn" cdkDragHandle>
+            <mat-icon>drag_pan</mat-icon>
+        </button>
+        }
+        <button matIconButton [matMenuTriggerFor]="moreBtn" class="moreBtn" (menuOpened)="moreMenuOpened.set(true)"
+            [class.showBtn]="moreMenuOpened()">
+            <mat-icon>more_horiz</mat-icon>
+        </button>
+        <mat-menu #moreBtn (closed)="moreMenuOpened.set(false)">
+            <button mat-menu-item>
+                <mat-icon>report</mat-icon>
+                Report
+            </button>
+            <button mat-menu-item>
+                <mat-icon>info</mat-icon>
+                Info
+            </button>
+            @if(editMode() && isMine()){
+            @if(elementInfoModel().deleted){
+            <button mat-menu-item (click)="restore.emit()">
+                <mat-icon>restore_from_trash</mat-icon>
+                Restore
+            </button>
+            }
+            @else {
+            <button mat-menu-item (click)="delete.emit()">
+                <mat-icon>delete</mat-icon>
+                Delete
+            </button>
+            }
+            }
+        </mat-menu>
+    </mat-card-header>
+    <mat-card-content>
+        @switch (elementInfoModel().type) {
+        @case("h1"){
+        <app-h1-element [elementInfo]="elementInfoModel()"></app-h1-element>
+        }
+        @case("h2"){
+        <app-h2-element [elementInfo]="elementInfoModel()"></app-h2-element>
+        }
+        @case("p"){
+        <app-p-element [elementInfo]="elementInfoModel()"></app-p-element>
+        }
+        @case("img"){
+        <app-img-element [elementInfo]="elementInfoModel()"></app-img-element>
+        }
+        @case("code"){
+        <app-code-element [elementInfo]="elementInfoModel()"></app-code-element>
+        }
+        @case("file"){
+        <app-file-element [elementInfo]="elementInfoModel()"></app-file-element>
+        }
+        @case("link"){
+        <app-link-element [elementInfo]="elementInfoModel()"></app-link-element>
+        }
+        @case("video"){
+        <app-video-element [elementInfo]="elementInfoModel()"></app-video-element>
+        }
+        @case("voice"){
+        <app-voice-element [elementInfo]="elementInfoModel()"></app-voice-element>
+        }
+        @case("youtube"){
+        <app-youtube-element [elementInfo]="elementInfoModel()"></app-youtube-element>
+        }
+        @case("tab"){
+        <app-tab-element [elementInfo]="elementInfoModel()"></app-tab-element>
+        }
+        @case("table"){
+        <app-table-element [elementInfo]="elementInfoModel()"></app-table-element>
+        }
+        @case("handdraw"){
+        <app-handdraw-element [elementInfo]="elementInfoModel()"></app-handdraw-element>
+        }
+        }
+    </mat-card-content>
+    @if(editMode()){
+    <mat-card-actions align="end">
+        <button matButton="">
+            <mat-icon>edit</mat-icon>
+            Edit
+        </button>
+    </mat-card-actions>
+    }
+</mat-card>

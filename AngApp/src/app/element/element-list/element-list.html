@@ -1,0 +1,79 @@
+<mat-sidenav-container>
+    <!---------------------  -------------------->
+    <mat-sidenav #leftPanel [opened]="leftPanelOpen()" mode="side" position="start" id="left-panel" fixedInViewport
+        fixedTopGap="56">
+        <button matMiniFab class="left-panel-btn" (click)="leftPanelOpen.update(v=>!v)" matTooltip="Close left panel">
+            <mat-icon>left_panel_close</mat-icon>
+        </button>
+        @if(editMode()){
+        <h3 style="text-align: center;">Elements</h3>
+        <div cdkDropList [cdkDropListData]="templateElementInfoModels" [cdkDropListConnectedTo]="[elementsList()!]"
+            cdkDropListSortingDisabled cdkDropListHasAnchor class="element-list">
+            @for(tempElmntInfo of templateElementInfoModels; track tempElmntInfo){
+            <button matFab extended cdkDrag [cdkDragData]="tempElmntInfo">
+                <mat-icon>{{getIconIdForElementType(tempElmntInfo.type)}}</mat-icon>
+                <span class="template-name">{{getNameForElementType(tempElmntInfo.type)}}</span>
+                <app-element-card [elementInfoModel]="tempElmntInfo" *cdkDragPreview></app-element-card>
+            </button>
+            }
+        </div>
+        }
+    </mat-sidenav>
+
+    <!--------------------- content overview -------------------->
+    <mat-sidenav #rightPanel id="right-panel" mode="side" [opened]="rightPanelOpen()" position="end" fixedInViewport
+        fixedTopGap="56">
+        <button matMiniFab class="right-panel-btn" (click)="rightPanelOpen.update(v=>!v)"
+            matTooltip="Close right panel">
+            <mat-icon>right_panel_close</mat-icon>
+        </button>
+        <p style="font-weight: 500;color: var(--mat-sys-on-surface);margin: 3px;">Contents:</p>
+        <a (click)="goToElement('Introduction')" [style.paddingLeft.px]="4">
+            Introduction
+        </a>
+        @for(heading of sortedHeadings(); track heading.id){
+        <a (click)="goToElement(heading.id)" [class.active]="activeIds().has(heading.id)"
+            [style.paddingLeft.px]="heading.type === 'h2' ? 12 : 4">{{heading.value}}</a>
+        }
+        <a (click)="goToElement('Reviews')" [style.paddingLeft.px]="4">
+            Reviews
+        </a>
+    </mat-sidenav>
+
+    <mat-sidenav-content>
+        @if(!leftPanelOpen()){
+        <button matMiniFab class="left-panel-btn" (click)="leftPanelOpen.update(v=>!v)" matTooltip="Open left panel">
+            <mat-icon>left_panel_open</mat-icon>
+        </button>
+        }
+        @if(!rightPanelOpen()){
+        <button matMiniFab class="right-panel-btn" (click)="rightPanelOpen.update(v=>!v)" matTooltip="Open right panel">
+            <mat-icon>right_panel_open</mat-icon>
+        </button>
+        }
+
+        <!-- Document Introduction -->
+        <ng-content id="Introduction" />
+
+        @if(editMode()){
+        <div cdkDropList #elementsList="cdkDropList" [cdkDropListData]="sortedElementInfoModels()"
+            (cdkDropListDropped)="drop($event)" class="element-list">
+            @for(elmntInfo of sortedElementInfoModels(); track elmntInfo.id){
+            <div cdkDrag class="element-box">
+                <app-element-card [id]="elmntInfo.id" [elementInfoModel]="elmntInfo" [editMode]="editMode()"
+                    (delete)="deleteElement(elmntInfo.order)" (restore)="restoreElement(elmntInfo.order)">
+                </app-element-card>
+            </div>
+            }
+        </div>
+        }
+        @else {
+        <div class="element-list">
+            @for(elmntInfo of sortedElementInfoModels(); track elmntInfo.id){
+            <app-element-card [id]="elmntInfo.id" [elementInfoModel]="elmntInfo" [editMode]="editMode()">
+            </app-element-card>
+            }
+        </div>
+        }
+    </mat-sidenav-content>
+</mat-sidenav-container>

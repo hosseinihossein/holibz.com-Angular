@@ -1,6 +1,6 @@
 import { NgOptimizedImage } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCard, MatCardHeader, MatCardTitle, MatCardSubtitle, MatCardContent, MatCardActions } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
@@ -13,12 +13,13 @@ import { DocumentService } from '../document-service';
 import { CardTag } from '../../shared/components/card-tag/card-tag';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { ElementList } from '../../element/element-list/element-list';
 
 @Component({
   imports: [
     MatCard, MatCardHeader, MatCardSubtitle, MatCardContent, MatCardActions,
     MatButton, MatIconButton, MatIcon, MatTooltip, NgOptimizedImage, RouterLink, CardTag,
-    MatMenu, MatMenuItem, MatMenuTrigger,
+    MatMenu, MatMenuItem, MatMenuTrigger, ElementList
   ],
   selector: 'app-document-page',
   styleUrl: './document-page.css',
@@ -69,6 +70,8 @@ export class DocumentPage {
     this.profileService.myProfileInfo.value()?.avatarUrl :
     this.otherOwnerAvatarUrl.value()?.avatarUrl
   );
+
+  readonly editMode = signal(false);
 
   constructor() { }
 }
