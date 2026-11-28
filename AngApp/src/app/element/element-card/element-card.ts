@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, computed, ElementRef, inject, input, output, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, input, InputSignal, output, OutputEmitterRef, signal, viewChild } from '@angular/core';
 import { MatIconButton, MatButton } from '@angular/material/button';
 import { MatCard, MatCardActions, MatCardContent, MatCardHeader } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
@@ -32,20 +32,23 @@ export class ElementCard {
   readonly elementInfoModel = input.required<ElementInfoModel>();
   readonly editMode = input<boolean>(false);
   readonly delete = output();
-  readonly restore = output();
+  readonly edited = output();
 
   readonly elementRef = inject(ElementRef);
   readonly elementService = inject(ElementService);
 
   readonly isNewTemplate = computed(() => this.elementInfoModel().id.startsWith("template-") ? true : false);
   readonly isIdUpdated = computed(() => this.elementInfoModel().id.indexOf("_") >= 0 ? true : false);
-  readonly isMine = computed(() => true);
 
   readonly moreMenuOpened = signal(false);
 
+  readonly childElement = viewChild<ElementRef<BaseElement>>("childElement");
+
   constructor() { }
 
-
+  editElement() {
+    this.childElement()?.nativeElement.edit();
+  }
 
 }
 
@@ -62,5 +65,11 @@ export interface ElementInfoModel {
   title?: string;
   lastUpdatedAt: Date;
   createdAt: Date;
-  deleted?: boolean;
+}
+
+export interface BaseElement {
+  elementInfo: InputSignal<ElementInfoModel>;
+  edited: OutputEmitterRef<void>;
+  editable: boolean;
+  edit(): void;
 }

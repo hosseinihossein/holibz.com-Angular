@@ -1,9 +1,11 @@
-import { Component, ElementRef, inject, input, viewChild } from '@angular/core';
-import { ElementInfoModel } from '../../element-card/element-card';
+import { Component, ElementRef, inject, input, InputSignal, output, OutputEmitterRef, viewChild } from '@angular/core';
+import { BaseElement, ElementInfoModel } from '../../element-card/element-card';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Clipboard } from '@angular/cdk/clipboard';
+import { MatDialog } from '@angular/material/dialog';
+import { EditTextarea, EditTextareaDataModel, EditTextareaResultModel } from '../../../shared/dialogs/edit-textarea/edit-textarea';
 
 @Component({
   imports: [MatIcon, MatIconButton, MatTooltip],
@@ -11,9 +13,15 @@ import { Clipboard } from '@angular/cdk/clipboard';
   styleUrl: './code-element.css',
   templateUrl: './code-element.html',
 })
-export class CodeElement {
+export class CodeElement implements BaseElement {
   readonly elementInfo = input.required<ElementInfoModel>();
-  clipboard = inject(Clipboard);
+  readonly edited: OutputEmitterRef<void> = output();
+
+  readonly editable: boolean = true;
+
+  readonly clipboard = inject(Clipboard);
+  readonly dialog = inject(MatDialog);
+
   codePreElement = viewChild<ElementRef<HTMLPreElement>>("codePre");
 
   copyCode() {
@@ -23,5 +31,20 @@ export class CodeElement {
       code = code.replaceAll("&gt;", ">");
       this.clipboard.copy(code);
     }
+  }
+  edit(): void {
+    this.dialog.open<EditTextarea, EditTextareaDataModel, EditTextareaResultModel>(EditTextarea, {
+      data: {
+        label: "Code Block",
+        maxLength: 4000,
+        minLength: 1,
+        value: this.elementInfo().value,
+      }
+    }).afterClosed().subscribe(result => {
+      if (result?.value) {
+        this.elementInfo().value = result.value;
+        this.edited.emit();
+      }
+    });
   }
 }

@@ -1,4 +1,4 @@
-<app-element-list [editMode]="editMode()">
+<app-element-list [editMode]="editMode()" id="Introduction">
     <mat-card appearance="outlined">
         <app-card-tag iconName="menu_book" tagName="Document"></app-card-tag>
         @if(isMine()){
@@ -45,6 +45,7 @@
         <!--span style="flex: 1 1 auto;"></span-->
 
         <mat-card-actions align="end">
+            @if(isMine()){
             @if(editMode()){
             <button matButton="filled">
                 <mat-icon>cloud_upload</mat-icon>
@@ -58,6 +59,7 @@
                 <mat-icon>edit_document</mat-icon>
                 Edit Contents
             </button>
+            }
             }
         </mat-card-actions>
     </mat-card>

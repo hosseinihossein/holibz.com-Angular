@@ -6,6 +6,9 @@ import { ElementCard, ElementInfoModel, ElementTypes } from '../element-card/ele
 import { MatIcon } from '@angular/material/icon';
 import { isPlatformBrowser, ViewportScroller } from '@angular/common';
 import { MatTooltip } from '@angular/material/tooltip';
+import { IdentityService } from '../../identity/identity-service';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDelete, ConfirmDeleteDataModel, ConfirmDeleteResultModel } from '../../shared/dialogs/confirm-delete/confirm-delete';
 
 @Component({
   imports: [MatSidenavContainer, MatSidenav, MatSidenavContent, CdkDrag, CdkDropList, MatFabButton,
@@ -24,8 +27,8 @@ export class ElementList implements OnInit, AfterViewInit {
   readonly viewportScroller = inject(ViewportScroller);
   readonly document = inject(DOCUMENT);
   readonly platformId = inject(PLATFORM_ID);
-
-  //readonly editMode = signal(false);
+  readonly identitySerice = inject(IdentityService);
+  readonly dialog = inject(MatDialog);
 
   readonly templateElementInfoModels = ElementTypes.map(t => this.getElementTemplateInfoModel(t));
   readonly sortedElementInfoModels = linkedSignal<ElementInfoModel[]>(() =>
@@ -38,7 +41,7 @@ export class ElementList implements OnInit, AfterViewInit {
   activeIds = signal<Set<string>>(new Set());
   readonly leftPanelOpen = signal(true);
   readonly rightPanelOpen = signal(true);
-  readonly isMine = computed(() => true);
+  readonly deletedElementIds = signal<string[]>([]);
 
   readonly elementsList = viewChild("elementsList", { read: CdkDropList });
 
@@ -138,7 +141,6 @@ export class ElementList implements OnInit, AfterViewInit {
       type: elmnt.type,
       value: elmnt.value,
       title: elmnt.title,
-      deleted: elmnt.deleted,
     };
   }
 
@@ -159,7 +161,7 @@ export class ElementList implements OnInit, AfterViewInit {
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
-          value: '/favicon.ico',
+          value: '/Logo/HoLibz_Logo_Light_Blue_360.webp',
           title: 'Title Of The File',
           order: 0,
           lastUpdatedAt: new Date(Date.now()),
@@ -190,7 +192,7 @@ export class ElementList implements OnInit, AfterViewInit {
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
-          value: '/favicon.ico',
+          value: '/Logo/HoLibz_Logo_Light_Blue_360.webp',
           title: 'Hand Writing',
           order: 0,
           lastUpdatedAt: new Date(Date.now()),
@@ -201,7 +203,7 @@ export class ElementList implements OnInit, AfterViewInit {
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
-          value: '/favicon.ico',
+          value: '/Logo/HoLibz_Logo_Light_Blue_360.webp',
           title: 'favicon',
           order: 0,
           lastUpdatedAt: new Date(Date.now()),
@@ -389,13 +391,43 @@ export class ElementList implements OnInit, AfterViewInit {
     this.viewportScroller.scrollToAnchor(id, { behavior: 'smooth' });
   }
 
-  deleteElement(elmntOrder: number) {
-    if (this.editMode() && this.isMine() && confirm("Are you sure you want to delete the element?")) {
-      this.sortedElementInfoModels()[elmntOrder].deleted = true;
-    }
+  deleteElement(elmntInfo: ElementInfoModel) {
+    const elmntName = elmntInfo.title ?? (elmntInfo.value.length > 32 ? elmntInfo.value.substring(0, 32) + "..." : elmntInfo.value);
+    this.dialog.open<ConfirmDelete, ConfirmDeleteDataModel, ConfirmDeleteResultModel>(ConfirmDelete, {
+      data: {
+        itemType: `this ${this.getNameForElementType(elmntInfo.type)}`,
+        itemName: elmntName,
+      }
+    }).afterClosed().subscribe(result => {
+      if (result?.confirmed) {
+        const updatedList = [...this.sortedElementInfoModels()];
+
+        // 1. edit updatedList
+        updatedList.splice(elmntInfo.order, 1);
+
+        // 2. Push the new array reference into your writable signal
+        this.sortedElementInfoModels.set(
+          updatedList.map((value, index) => {
+            value.order = index;
+            return value;
+          })
+        );
+
+        if (!elmntInfo.id.startsWith("template-")) {
+          this.deletedElementIds().push(elmntInfo.id);
+          console.log("An element set to be deleted. id: " + elmntInfo.id);
+        }
+      }
+    });
   }
-  restoreElement(elmntOrder: number) {
-    this.sortedElementInfoModels()[elmntOrder].deleted = undefined;
+  editElement(elmntInfo: ElementInfoModel) {
+    const updatedList = [...this.sortedElementInfoModels()];
+
+    // 1. edit
+    updatedList.splice(elmntInfo.order, 1, this.cloneElementInfo(elmntInfo));
+
+    // 2. Push the new array reference into your writable signal
+    this.sortedElementInfoModels.set(updatedList);
   }
 
 }

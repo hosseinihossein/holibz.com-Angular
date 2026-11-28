@@ -1,5 +1,5 @@
-import { Component, input } from '@angular/core';
-import { ElementInfoModel } from '../../element-card/element-card';
+import { Component, input, output, OutputEmitterRef } from '@angular/core';
+import { BaseElement, ElementInfoModel } from '../../element-card/element-card';
 import { MatFabButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 
@@ -9,6 +9,11 @@ import { MatIcon } from '@angular/material/icon';
   styleUrl: './file-element.css',
   templateUrl: './file-element.html',
 })
-export class FileElement {
+export class FileElement implements BaseElement {
   readonly elementInfo = input.required<ElementInfoModel>();
+  readonly edited: OutputEmitterRef<void> = output();
+  readonly editable: boolean = false;
+  edit(): void {
+    throw new Error('Method not implemented.');
+  }
 }

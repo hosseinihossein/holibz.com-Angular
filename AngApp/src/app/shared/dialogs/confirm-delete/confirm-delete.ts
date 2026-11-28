@@ -13,10 +13,10 @@ export class ConfirmDelete {
   readonly data = inject<ConfirmDeleteDataModel>(MAT_DIALOG_DATA);
 }
 
-export interface ConfirmDeleteDataModel{
-  itemType:string;
-  itemName?:string; 
+export interface ConfirmDeleteDataModel {
+  itemType: string;
+  itemName?: string;
 }
-export interface ConfirmDeleteResultModel{
-  confirm:boolean;
+export interface ConfirmDeleteResultModel {
+  confirmed: boolean;
 }

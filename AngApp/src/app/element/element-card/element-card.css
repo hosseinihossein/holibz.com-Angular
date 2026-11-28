@@ -6,9 +6,6 @@ mat-card:hover,
 mat-card.showBorder{
     border-color: var(--mat-sys-outline-variant);
 }
-mat-card.fade{
-    opacity: 0.5;
-}
 
 mat-card-header{
     padding: 16px 0;

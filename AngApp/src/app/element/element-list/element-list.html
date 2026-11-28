@@ -31,7 +31,7 @@
         <a (click)="goToElement('Introduction')" [style.paddingLeft.px]="4">
             Introduction
         </a>
-        @for(heading of sortedHeadings(); track heading.id){
+        @for(heading of sortedHeadings(); track heading){
         <a (click)="goToElement(heading.id)" [class.active]="activeIds().has(heading.id)"
             [style.paddingLeft.px]="heading.type === 'h2' ? 12 : 4">{{heading.value}}</a>
         }
@@ -53,15 +53,15 @@
         }
 
         <!-- Document Introduction -->
-        <ng-content id="Introduction" />
+        <ng-content />
 
         @if(editMode()){
         <div cdkDropList #elementsList="cdkDropList" [cdkDropListData]="sortedElementInfoModels()"
-            (cdkDropListDropped)="drop($event)" class="element-list">
+            (cdkDropListDropped)="drop($event)" class="element-list" style="padding-bottom: 250px;">
             @for(elmntInfo of sortedElementInfoModels(); track elmntInfo.id){
             <div cdkDrag class="element-box">
                 <app-element-card [id]="elmntInfo.id" [elementInfoModel]="elmntInfo" [editMode]="editMode()"
-                    (delete)="deleteElement(elmntInfo.order)" (restore)="restoreElement(elmntInfo.order)">
+                    (delete)="deleteElement(elmntInfo)" (edited)="editElement(elmntInfo)">
                 </app-element-card>
             </div>
             }

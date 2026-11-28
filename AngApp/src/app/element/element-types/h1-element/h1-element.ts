@@ -1,5 +1,7 @@
-import { Component, ElementRef, input, output, viewChild } from '@angular/core';
-import { ElementInfoModel } from '../../element-card/element-card';
+import { Component, ElementRef, inject, input, output, OutputEmitterRef, viewChild } from '@angular/core';
+import { BaseElement, ElementInfoModel } from '../../element-card/element-card';
+import { MatDialog } from '@angular/material/dialog';
+import { EditInputText, EditInputTextDataModel, EditInputTextResultModel } from '../../../shared/dialogs/edit-input-text/edit-input-text';
 
 @Component({
   imports: [],
@@ -7,12 +9,26 @@ import { ElementInfoModel } from '../../element-card/element-card';
   styleUrl: './h1-element.css',
   templateUrl: './h1-element.html',
 })
-export class H1Element {
+export class H1Element implements BaseElement {
   readonly elementInfo = input.required<ElementInfoModel>();
-  /*headingInitialized = output<HTMLHeadingElement>();
-  headingElement = viewChild.required<ElementRef<HTMLHeadingElement>>("headingElement");
+  readonly edited: OutputEmitterRef<void> = output();
+  readonly editable: boolean = true;
 
-  ngAfterViewInit(): void {
-    this.headingInitialized.emit(this.headingElement().nativeElement);
-  }*/
+  readonly dialog = inject(MatDialog);
+
+  edit(): void {
+    this.dialog.open<EditInputText, EditInputTextDataModel, EditInputTextResultModel>(EditInputText, {
+      data: {
+        label: "Main Heading",
+        maxLength: 128,
+        minLength: 1,
+        value: this.elementInfo().value,
+      }
+    }).afterClosed().subscribe(result => {
+      if (result?.value) {
+        this.elementInfo().value = result.value;
+        this.edited.emit();
+      }
+    });
+  }
 }

@@ -1,7 +1,9 @@
-import { Component, input } from '@angular/core';
-import { ElementInfoModel } from '../../element-card/element-card';
+import { Component, inject, input, output, OutputEmitterRef } from '@angular/core';
+import { BaseElement, ElementInfoModel } from '../../element-card/element-card';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
+import { MatDialog } from '@angular/material/dialog';
+import { EditTextarea, EditTextareaDataModel, EditTextareaResultModel } from '../../../shared/dialogs/edit-textarea/edit-textarea';
 
 @Component({
   imports: [MatIcon, MatButton],
@@ -9,6 +11,26 @@ import { MatIcon } from '@angular/material/icon';
   styleUrl: './link-element.css',
   templateUrl: './link-element.html',
 })
-export class LinkElement {
+export class LinkElement implements BaseElement {
   readonly elementInfo = input.required<ElementInfoModel>();
+  readonly edited: OutputEmitterRef<void> = output();
+  readonly editable: boolean = true;
+
+  readonly dialog = inject(MatDialog);
+
+  edit(): void {
+    this.dialog.open<EditTextarea, EditTextareaDataModel, EditTextareaResultModel>(EditTextarea, {
+      data: {
+        label: "Link",
+        maxLength: 4000,
+        minLength: 1,
+        value: this.elementInfo().value,
+      }
+    }).afterClosed().subscribe(result => {
+      if (result?.value) {
+        this.elementInfo().value = result.value;
+        this.edited.emit();
+      }
+    });
+  }
 }
