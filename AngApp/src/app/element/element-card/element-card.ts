@@ -42,12 +42,12 @@ export class ElementCard {
 
   readonly moreMenuOpened = signal(false);
 
-  readonly childElement = viewChild<ElementRef<BaseElement>>("childElement");
+  readonly childElement = viewChild<BaseElement>("childElement");
 
   constructor() { }
 
   editElement() {
-    this.childElement()?.nativeElement.edit();
+    this.childElement()?.edit();
   }
 
 }
