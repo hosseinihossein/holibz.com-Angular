@@ -30,7 +30,7 @@ export class ElementList implements OnInit, AfterViewInit {
   readonly identitySerice = inject(IdentityService);
   readonly dialog = inject(MatDialog);
 
-  readonly templateElementInfoModels = ElementTypes.map(t => this.getElementTemplateInfoModel(t));
+  readonly templateElementInfoModels = ElementTypes.map(t => new ElementInfoModel({ type: t }) /*this.getElementTemplateInfoModel(t)*/);
   readonly sortedElementInfoModels = linkedSignal<ElementInfoModel[]>(() =>
     [...this.dataModels()].sort((a, b) => a.order - b.order)
   );
@@ -121,7 +121,7 @@ export class ElementList implements OnInit, AfterViewInit {
     this.sortedElementInfoModels.set(
       updatedList.map((value, index) => {
         if (value.id.startsWith("template-") && value.id.indexOf("_") < 0) {
-          const cloned = this.cloneElementInfo(value);
+          const cloned = new ElementInfoModel(value);
           cloned.order = index;
           cloned.id = `${cloned.id}_${Date.now()}`;
           return cloned;
@@ -131,188 +131,128 @@ export class ElementList implements OnInit, AfterViewInit {
       })
     );
   }
-  cloneElementInfo(elmnt: ElementInfoModel): ElementInfoModel {
-    return {
-      createdAt: elmnt.createdAt,
-      id: elmnt.id,
-      lastUpdatedAt: elmnt.lastUpdatedAt,
-      order: elmnt.order,
-      ownerId: elmnt.ownerId,
-      type: elmnt.type,
-      value: elmnt.value,
-      title: elmnt.title,
-    };
-  }
 
-  getElementTemplateInfoModel(elmntType: string): ElementInfoModel {
+  /*getElementTemplateInfoModel(elmntType: string): ElementInfoModel {
     switch (elmntType) {
       case "code":
-        return {
+        return new ElementInfoModel({
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
           value: 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Ipsa, quos officia deserunt accusamus beatae sequi!',
-          order: 0,
-          lastUpdatedAt: new Date(Date.now()),
-          createdAt: new Date(Date.now()),
-        };
+        });
       case "file":
-        return {
+        return new ElementInfoModel({
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
           value: '/Logo/HoLibz_Logo_Light_Blue_360.webp',
           title: 'Title Of The File',
-          order: 0,
-          lastUpdatedAt: new Date(Date.now()),
-          createdAt: new Date(Date.now()),
-        };
+        });
       case "h1":
-        return {
+        return new ElementInfoModel({
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
           value: 'Main Heading',
-          order: 0,
-          lastUpdatedAt: new Date(Date.now()),
-          createdAt: new Date(Date.now()),
-        };
+        });
       case "h2":
-        return {
+        return new ElementInfoModel({
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
           value: 'Sub-Heading',
-          order: 0,
-          lastUpdatedAt: new Date(Date.now()),
-          createdAt: new Date(Date.now()),
-        };
+        });
       case "handdraw":
-        return {
+        return new ElementInfoModel({
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
           value: '/Logo/HoLibz_Logo_Light_Blue_360.webp',
           title: 'Hand Writing',
-          order: 0,
-          lastUpdatedAt: new Date(Date.now()),
-          createdAt: new Date(Date.now()),
-        };
+        });
       case "img":
-        return {
+        return new ElementInfoModel({
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
           value: '/Logo/HoLibz_Logo_Light_Blue_360.webp',
           title: 'favicon',
-          order: 0,
-          lastUpdatedAt: new Date(Date.now()),
-          createdAt: new Date(Date.now()),
-        };
+        });
       case "link":
-        return {
+        return new ElementInfoModel({
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
           value: 'https://holibz.com',
           title: 'holibz',
-          order: 0,
-          lastUpdatedAt: new Date(Date.now()),
-          createdAt: new Date(Date.now()),
-        };
+        });
       case "p":
-        return {
+        return new ElementInfoModel({
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
           value: 'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Voluptas vel error quod similique illo at perspiciatis quos est facere doloremque exercitationem suscipit vitae, ad ex blanditiis accusantium, praesentium magnam aliquam ipsam quaerat. Vero nam ex praesentium perspiciatis molestiae ipsum hic distinctio ipsam saepe neque, aspernatur magni, amet rerum voluptas voluptatibus animi et in enim libero adipisci? Dolor, vero modi. Temporibus magnam nihil, corporis ut harum nesciunt aut corrupti esse cum expedita magni consequatur? Maxime neque similique autem, obcaecati nisi veniam ut libero facere nostrum labore blanditiis, temporibus molestias quod enim ratione possimus iste, nesciunt qui vitae tenetur nobis quibusdam! Laborum?',
-          order: 0,
-          lastUpdatedAt: new Date(Date.now()),
-          createdAt: new Date(Date.now()),
-        };
+        });
       case "tab":
-        return {
+        return new ElementInfoModel({
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
           value: 'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Voluptas vel error quod similique illo at perspiciatis quos est facere doloremque exercitationem suscipit vitae, ad ex blanditiis accusantium, praesentium magnam aliquam ipsam quaerat. Vero nam ex praesentium perspiciatis molestiae ipsum hic distinctio ipsam saepe neque, aspernatur magni, amet rerum voluptas voluptatibus animi et in enim libero adipisci? Dolor, vero modi. Temporibus magnam nihil, corporis ut harum nesciunt aut corrupti esse cum expedita magni consequatur? Maxime neque similique autem, obcaecati nisi veniam ut libero facere nostrum labore blanditiis, temporibus molestias quod enim ratione possimus iste, nesciunt qui vitae tenetur nobis quibusdam! Laborum?',
-          order: 0,
-          lastUpdatedAt: new Date(Date.now()),
-          createdAt: new Date(Date.now()),
-        };
+        });
       case "table":
-        return {
+        return new ElementInfoModel({
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
           value: 'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Voluptas vel error quod similique illo at perspiciatis quos est facere doloremque exercitationem suscipit vitae, ad ex blanditiis accusantium, praesentium magnam aliquam ipsam quaerat. Vero nam ex praesentium perspiciatis molestiae ipsum hic distinctio ipsam saepe neque, aspernatur magni, amet rerum voluptas voluptatibus animi et in enim libero adipisci? Dolor, vero modi. Temporibus magnam nihil, corporis ut harum nesciunt aut corrupti esse cum expedita magni consequatur? Maxime neque similique autem, obcaecati nisi veniam ut libero facere nostrum labore blanditiis, temporibus molestias quod enim ratione possimus iste, nesciunt qui vitae tenetur nobis quibusdam! Laborum?',
-          order: 0,
-          lastUpdatedAt: new Date(Date.now()),
-          createdAt: new Date(Date.now()),
-        };
+        });
       case "video":
-        return {
+        return new ElementInfoModel({
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
           value: 'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Voluptas vel error quod similique illo at perspiciatis quos est facere doloremque exercitationem suscipit vitae, ad ex blanditiis accusantium, praesentium magnam aliquam ipsam quaerat. Vero nam ex praesentium perspiciatis molestiae ipsum hic distinctio ipsam saepe neque, aspernatur magni, amet rerum voluptas voluptatibus animi et in enim libero adipisci? Dolor, vero modi. Temporibus magnam nihil, corporis ut harum nesciunt aut corrupti esse cum expedita magni consequatur? Maxime neque similique autem, obcaecati nisi veniam ut libero facere nostrum labore blanditiis, temporibus molestias quod enim ratione possimus iste, nesciunt qui vitae tenetur nobis quibusdam! Laborum?',
-          order: 0,
-          lastUpdatedAt: new Date(Date.now()),
-          createdAt: new Date(Date.now()),
-        };
+        });
       case "voice":
-        return {
+        return new ElementInfoModel({
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
           value: 'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Voluptas vel error quod similique illo at perspiciatis quos est facere doloremque exercitationem suscipit vitae, ad ex blanditiis accusantium, praesentium magnam aliquam ipsam quaerat. Vero nam ex praesentium perspiciatis molestiae ipsum hic distinctio ipsam saepe neque, aspernatur magni, amet rerum voluptas voluptatibus animi et in enim libero adipisci? Dolor, vero modi. Temporibus magnam nihil, corporis ut harum nesciunt aut corrupti esse cum expedita magni consequatur? Maxime neque similique autem, obcaecati nisi veniam ut libero facere nostrum labore blanditiis, temporibus molestias quod enim ratione possimus iste, nesciunt qui vitae tenetur nobis quibusdam! Laborum?',
-          order: 0,
-          lastUpdatedAt: new Date(Date.now()),
-          createdAt: new Date(Date.now()),
-        };
+        });
       case "youtube":
-        return {
+        return new ElementInfoModel({
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
           value: 'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Voluptas vel error quod similique illo at perspiciatis quos est facere doloremque exercitationem suscipit vitae, ad ex blanditiis accusantium, praesentium magnam aliquam ipsam quaerat. Vero nam ex praesentium perspiciatis molestiae ipsum hic distinctio ipsam saepe neque, aspernatur magni, amet rerum voluptas voluptatibus animi et in enim libero adipisci? Dolor, vero modi. Temporibus magnam nihil, corporis ut harum nesciunt aut corrupti esse cum expedita magni consequatur? Maxime neque similique autem, obcaecati nisi veniam ut libero facere nostrum labore blanditiis, temporibus molestias quod enim ratione possimus iste, nesciunt qui vitae tenetur nobis quibusdam! Laborum?',
-          order: 0,
-          lastUpdatedAt: new Date(Date.now()),
-          createdAt: new Date(Date.now()),
-        };
+        });
       case "bul-list":
-        return {
+        return new ElementInfoModel({
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
           value: 'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Voluptas vel error quod similique illo at perspiciatis quos est facere doloremque exercitationem suscipit vitae, ad ex blanditiis accusantium, praesentium magnam aliquam ipsam quaerat. Vero nam ex praesentium perspiciatis molestiae ipsum hic distinctio ipsam saepe neque, aspernatur magni, amet rerum voluptas voluptatibus animi et in enim libero adipisci? Dolor, vero modi. Temporibus magnam nihil, corporis ut harum nesciunt aut corrupti esse cum expedita magni consequatur? Maxime neque similique autem, obcaecati nisi veniam ut libero facere nostrum labore blanditiis, temporibus molestias quod enim ratione possimus iste, nesciunt qui vitae tenetur nobis quibusdam! Laborum?',
-          order: 0,
-          lastUpdatedAt: new Date(Date.now()),
-          createdAt: new Date(Date.now()),
-        };
+        });
       case "num-list":
-        return {
+        return new ElementInfoModel({
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: elmntType,
           value: 'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Voluptas vel error quod similique illo at perspiciatis quos est facere doloremque exercitationem suscipit vitae, ad ex blanditiis accusantium, praesentium magnam aliquam ipsam quaerat. Vero nam ex praesentium perspiciatis molestiae ipsum hic distinctio ipsam saepe neque, aspernatur magni, amet rerum voluptas voluptatibus animi et in enim libero adipisci? Dolor, vero modi. Temporibus magnam nihil, corporis ut harum nesciunt aut corrupti esse cum expedita magni consequatur? Maxime neque similique autem, obcaecati nisi veniam ut libero facere nostrum labore blanditiis, temporibus molestias quod enim ratione possimus iste, nesciunt qui vitae tenetur nobis quibusdam! Laborum?',
-          order: 0,
-          lastUpdatedAt: new Date(Date.now()),
-          createdAt: new Date(Date.now()),
-        };
+        });
       default:
         // replace this with the server response
-        return {
+        return new ElementInfoModel({
           id: `template-${elmntType}`,
           ownerId: 'ThirtyTwoCharacterIdOfTheOwner',
           type: 'p',
           value: 'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Voluptas vel error quod similique illo at perspiciatis quos est facere doloremque exercitationem suscipit vitae, ad ex blanditiis accusantium, praesentium magnam aliquam ipsam quaerat. Vero nam ex praesentium perspiciatis molestiae ipsum hic distinctio ipsam saepe neque, aspernatur magni, amet rerum voluptas voluptatibus animi et in enim libero adipisci? Dolor, vero modi. Temporibus magnam nihil, corporis ut harum nesciunt aut corrupti esse cum expedita magni consequatur? Maxime neque similique autem, obcaecati nisi veniam ut libero facere nostrum labore blanditiis, temporibus molestias quod enim ratione possimus iste, nesciunt qui vitae tenetur nobis quibusdam! Laborum?',
-          order: 0,
-          lastUpdatedAt: new Date(Date.now()),
-          createdAt: new Date(Date.now()),
-        };
+        });
     }
-  }
+  }*/
 
   getIconIdForElementType(elmntType: string) {
     switch (elmntType) {
@@ -424,7 +364,7 @@ export class ElementList implements OnInit, AfterViewInit {
     const updatedList = [...this.sortedElementInfoModels()];
 
     // 1. edit
-    updatedList.splice(elmntInfo.order, 1, this.cloneElementInfo(elmntInfo));
+    updatedList.splice(elmntInfo.order, 1, new ElementInfoModel(elmntInfo));
 
     // 2. Push the new array reference into your writable signal
     this.sortedElementInfoModels.set(updatedList);

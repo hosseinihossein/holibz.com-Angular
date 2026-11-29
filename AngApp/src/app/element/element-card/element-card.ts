@@ -56,15 +56,104 @@ export const ElementTypes = ["h1", "h2", "p", "code", "num-list", "bul-list", "h
 export type ElementType = (typeof ElementTypes)[number];
 //"h1" | "h2" | "p" | "img" | "code" | "file" | "link" | "video" | "voice" | "youtube" | "handdraw" | "table" | "tab";
 
-export interface ElementInfoModel {
-  id: string;
-  ownerId: string;
-  type: ElementType;
-  value: string;
-  order: number;
-  title?: string;
-  lastUpdatedAt: Date;
-  createdAt: Date;
+export class ElementInfoModel {
+  id: string = null!;
+  type: ElementType = null!;
+  value: string = null!;
+  order: number = null!;
+  title?: string = null!;
+  lastUpdatedAt: Date = null!;
+  createdAt: Date = null!;
+
+  constructor(elementInfo: {
+    id?: string,
+    type: ElementType,
+    value?: string,
+    order?: number,
+    title?: string,
+    lastUpdatedAt?: Date,
+    createdAt?: Date,
+  }) {
+    this.id = elementInfo.id ?? `template-${elementInfo.type}`;
+    this.type = elementInfo.type;
+    this.order = elementInfo.order ?? 0;
+    this.title = elementInfo.title;
+    this.lastUpdatedAt = elementInfo.lastUpdatedAt ?? new Date(Date.now());
+    this.createdAt = elementInfo.createdAt ?? new Date(Date.now());
+
+    if (elementInfo.value) {
+      this.value = elementInfo.value;
+    }
+    else {
+      switch (elementInfo.type) {
+        case "code":
+          this.value = `Lorem ipsum dolor sit amet consectetur adipisicing elit.
+          Ipsa, quos officia deserunt accusamus beatae sequi!`;
+          break;
+        case "file":
+          this.value = '/Logo/HoLibz_Logo_Light_Blue_360.webp';
+          if (!this.title) {
+            this.title = 'File';
+          }
+          break;
+        case "h1":
+          this.value = 'Main Heading';
+          break;
+        case "h2":
+          this.value = 'Sub-Heading';
+          break;
+        case "handdraw":
+          this.value = '/Logo/HoLibz_Logo_Light_Blue_360.webp';
+          if (!this.title) {
+            this.title = 'Hand Drawing';
+          }
+          break;
+        case "img":
+          this.value = '/Logo/HoLibz_Logo_Light_Blue_360.webp';
+          if (!this.title) {
+            this.title = 'Image';
+          }
+          break;
+        case "link":
+          this.value = 'https://holibz.com';
+          if (!this.title) {
+            this.title = 'holibz';
+          }
+          break;
+        case "p":
+          this.value = 'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Voluptas vel error quod similique illo at perspiciatis quos est facere doloremque exercitationem suscipit vitae, ad ex blanditiis accusantium, praesentium magnam aliquam ipsam quaerat. Vero nam ex praesentium perspiciatis molestiae ipsum hic distinctio ipsam saepe neque, aspernatur magni, amet rerum voluptas voluptatibus animi et in enim libero adipisci? Dolor, vero modi. Temporibus magnam nihil, corporis ut harum nesciunt aut corrupti esse cum expedita magni consequatur? Maxime neque similique autem, obcaecati nisi veniam ut libero facere nostrum labore blanditiis, temporibus molestias quod enim ratione possimus iste, nesciunt qui vitae tenetur nobis quibusdam! Laborum?';
+          break;
+        case "tab":
+        case "table":
+        case "video":
+        case "voice":
+        case "youtube":
+        case "bul-list":
+        case "num-list":
+        default:
+          break;
+      }
+    }
+  }
+
+  equals(other: ElementInfoModel): boolean {
+    // 1. Check if it's the exact same reference
+    if (this === other) return true;
+
+    // 2. Check if 'other' is actually an instance of ElementInfoModel
+    if (!(other instanceof ElementInfoModel)) return false;
+
+    // 3. Compare primitive properties
+    if (this.id !== other.id ||
+      this.value !== other.value ||
+      this.order !== other.order ||
+      this.title !== other.title
+    ) {
+      return false;
+    }
+
+    return true;
+  }
 }
 
 export interface BaseElement {
