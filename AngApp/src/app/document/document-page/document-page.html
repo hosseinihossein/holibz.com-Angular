@@ -1,4 +1,5 @@
-<app-element-list [editMode]="editMode()" id="Introduction">
+<app-element-list [editMode]="editMode()" [infoModels]="elementInfoModels()" [(saveNeeded)]="saveNeeded"
+    id="Introduction">
     <mat-card appearance="outlined">
         <app-card-tag iconName="menu_book" tagName="Document"></app-card-tag>
         @if(isMine()){
@@ -47,12 +48,16 @@
         <mat-card-actions align="end">
             @if(isMine()){
             @if(editMode()){
-            <button matButton="filled">
+            @if(saveNeeded()){
+            <button matButton="filled" (click)="saveChanges()">
                 <mat-icon>cloud_upload</mat-icon>
                 Save
             </button>
-            <button matButton="tonal">Cancel</button>
+            <button matButton="tonal" (click)="cancelChanges()">Cancel</button>
+            }
+            @else{
             <button matButton="tonal" (click)="editMode.update(v=>!v)">Ok</button>
+            }
             }
             @else{
             <button matButton="outlined" (click)="editMode.update(v=>!v)">

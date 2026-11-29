@@ -1,0 +1,16 @@
+<h2 matDialogTitle>
+    <mat-icon style="color: var(--mat-sys-on-error-container);">warning</mat-icon>
+    Warning
+</h2>
+<mat-dialog-content>
+    <p>Are you sure you want to <strong>{{data.operation}}</strong>{{' '+data.itemType}}?</p>
+    @if(data.itemName){
+    <p style="color:var(--mat-sys-on-error-container);">"{{data.itemName}}"</p>
+    }
+    <mat-dialog-actions>
+        <button matButton mat-dialog-close>Cancel</button>
+        <button matButton="outlined"
+            style="background-color: var(--mat-sys-error-container);color: var(--mat-sys-error);"
+            [mat-dialog-close]="{confirmed:true}">Yes</button>
+    </mat-dialog-actions>
+</mat-dialog-content>

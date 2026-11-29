@@ -1,5 +1,5 @@
 import { CdkDrag, CdkDragDrop, CdkDragPreview, CdkDropList, copyArrayItem, moveItemInArray } from '@angular/cdk/drag-drop';
-import { afterRenderEffect, AfterViewInit, Component, computed, DOCUMENT, inject, input, linkedSignal, OnInit, PLATFORM_ID, signal, viewChild } from '@angular/core';
+import { afterRenderEffect, AfterViewInit, Component, computed, DOCUMENT, inject, input, linkedSignal, model, OnInit, output, PLATFORM_ID, signal, viewChild } from '@angular/core';
 import { MatFabButton, MatMiniFabButton } from '@angular/material/button';
 import { MatSidenavContainer, MatSidenav, MatSidenavContent } from '@angular/material/sidenav';
 import { ElementCard, ElementInfoModel, ElementTypes } from '../element-card/element-card';
@@ -9,6 +9,8 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { IdentityService } from '../../identity/identity-service';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDelete, ConfirmDeleteDataModel, ConfirmDeleteResultModel } from '../../shared/dialogs/confirm-delete/confirm-delete';
+import { ElementService } from '../element-service';
+import { catchError, concat, concatMap, from, map, Observable, of, tap, toArray } from 'rxjs';
 
 @Component({
   imports: [MatSidenavContainer, MatSidenav, MatSidenavContent, CdkDrag, CdkDropList, MatFabButton,
@@ -21,18 +23,20 @@ import { ConfirmDelete, ConfirmDeleteDataModel, ConfirmDeleteResultModel } from 
   }
 })
 export class ElementList implements OnInit, AfterViewInit {
-  readonly dataModels = input<ElementInfoModel[]>([]);
+  readonly infoModels = input<ElementInfoModel[]>([]);
   readonly editMode = input(false);
+  readonly saveNeeded = model();
 
   readonly viewportScroller = inject(ViewportScroller);
   readonly document = inject(DOCUMENT);
   readonly platformId = inject(PLATFORM_ID);
   readonly identitySerice = inject(IdentityService);
   readonly dialog = inject(MatDialog);
+  readonly elementService = inject(ElementService);
 
   readonly templateElementInfoModels = ElementTypes.map(t => new ElementInfoModel({ type: t }) /*this.getElementTemplateInfoModel(t)*/);
   readonly sortedElementInfoModels = linkedSignal<ElementInfoModel[]>(() =>
-    [...this.dataModels()].sort((a, b) => a.order - b.order)
+    [...this.infoModels()].sort((a, b) => a.order - b.order)
   );
   readonly sortedHeadings = computed(() =>
     this.sortedElementInfoModels().filter(e => e.type === "h1" || e.type === "h2")
@@ -107,8 +111,6 @@ export class ElementList implements OnInit, AfterViewInit {
   }
 
   drop(event: CdkDragDrop<ElementInfoModel[]>) {
-    if (!this.editMode()) return;
-
     const updatedList = [...event.container.data];
     if (event.previousContainer === event.container) {
       moveItemInArray(updatedList, event.previousIndex, event.currentIndex);
@@ -130,6 +132,8 @@ export class ElementList implements OnInit, AfterViewInit {
         return value;
       })
     );
+
+    this.saveNeeded.set(true);
   }
 
   /*getElementTemplateInfoModel(elmntType: string): ElementInfoModel {
@@ -355,6 +359,7 @@ export class ElementList implements OnInit, AfterViewInit {
 
         if (!elmntInfo.id.startsWith("template-")) {
           this.deletedElementIds().push(elmntInfo.id);
+          this.saveNeeded.set(true);
           console.log("An element set to be deleted. id: " + elmntInfo.id);
         }
       }
@@ -368,6 +373,69 @@ export class ElementList implements OnInit, AfterViewInit {
 
     // 2. Push the new array reference into your writable signal
     this.sortedElementInfoModels.set(updatedList);
+
+    this.saveNeeded.set(true);
+  }
+
+  saveChanges() {
+    // 1. upload new elements or new changes
+    const elementInfoModels = this.sortedElementInfoModels();
+    const saveElements$ = from(elementInfoModels).pipe(
+      concatMap(clientInfo => {
+        if (clientInfo.id.startsWith("template-")) {
+          return this.elementService.submitNewElement(clientInfo).pipe(
+            catchError(err => {
+              console.error(`Failed to submit new element with ID ${clientInfo.id}:`, err);
+              return of(clientInfo);// Keep original in list if save failed
+            })
+          );
+        }
+
+        return this.elementService.getElementInfo(clientInfo.id).pipe(
+          concatMap(serverInfo => {
+            if (serverInfo.equals(clientInfo)) {
+              return of(clientInfo);
+            }
+            return this.elementService.submitElementChanges(clientInfo);
+          }),
+          catchError(err => {
+            console.error(`Failed to submit new element with ID ${clientInfo.id}:`, err);
+            return of(clientInfo);
+          })
+        );
+      }),
+      toArray() // Collects all updated/preserved models into a new array
+    );
+
+    // 2. delete the specified elements
+    const deletedElementIds = this.deletedElementIds();
+    const deleteElements$ = from(deletedElementIds).pipe(
+      concatMap(id => this.elementService.deleteElement(id).pipe(
+        map(() => ({ id, deleted: true })),
+        catchError(err => {
+          console.error(`Failed to delete ID ${id}:`, err);
+          return of({ id, deleted: false });
+        })
+      )),
+      toArray() // Optional: collects all individual responses into a single array at the end
+    );
+
+    // 3. Run saves first, THEN deletions, THEN update signals
+    saveElements$.pipe(
+      concatMap(updatedModels =>
+        deleteElements$.pipe(
+          map(deleteResults => ({ updatedModels, deleteResults }))
+        )
+      )
+    ).subscribe(({ updatedModels, deleteResults }) => {
+      // Update models signal with the fresh server responses
+      this.sortedElementInfoModels.set(updatedModels.sort((a, b) => a.order - b.order));
+
+      // Only remove IDs from deletedElementIds that actually succeeded on the server
+      const failedIds = deleteResults.filter(r => !r.deleted).map(r => r.id);
+      this.deletedElementIds.set(failedIds);
+    });
+
   }
 
 }
