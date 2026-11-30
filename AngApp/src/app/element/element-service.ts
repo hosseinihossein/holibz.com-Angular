@@ -1,10 +1,14 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { ElementInfoModel } from './element-card/element-card';
+import { catchError, concatMap, from, last, Observable, of, range } from 'rxjs';
 
 @Service()
 export class ElementService {
     private readonly httpClient = inject(HttpClient);
+
+    // 5 MB per chunk (safe for default Kestrel/NGINX limits)
+    private readonly CHUNK_SIZE = 5 * 1024 * 1024;
 
     readonly GetElementInfoModelsOfDoc_Url = "/api/Element/GetElementInfoModelsOfDoc?docId="
     readonly GetElementInfo_Url = "/api/Element/GetElementInfo?elementId=";
@@ -20,31 +24,79 @@ export class ElementService {
 
     submitNewElement(elmntInfo: ElementInfoModel) {
         const formData = new FormData();
+        //let fileChunks$: Observable<{ completed: boolean; chunkIndex?: number; fileName?: string; }> | null = null;
         formData.append("parentDocumentId", elmntInfo.parentDocumentId);
         formData.append("order", elmntInfo.order.toString());
         formData.append("type", elmntInfo.type);
-
-        if (elmntInfo.file) {
-            formData.append("file", elmntInfo.file);
-        }
-        else {
-            formData.append('value', elmntInfo.value);
-        }
 
         if (elmntInfo.title) {
             formData.append("title", elmntInfo.title);
         }
 
-        return this.httpClient.post<ElementInfoModel>(
-            "/api/Element/SubmitNewElement", formData
+        if (elmntInfo.file) {
+            const fileChunks$ = this.submitFile(elmntInfo.file);
+
+            return fileChunks$.pipe(
+                concatMap(fileRes => {
+                    if (fileRes.completed && fileRes.fileUrl) {
+
+                        formData.append("value", fileRes.fileUrl);
+
+                        return this.httpClient.post<ElementInfoModel>(
+                            "/api/Element/SubmitNewElement", formData
+                        );
+                    }
+                    else {
+                        elmntInfo.fileUploadStatus = fileRes;
+                        return of(elmntInfo);
+                    }
+                }),
+            );
+        }
+        else {
+            formData.append('value', elmntInfo.value);
+
+            return this.httpClient.post<ElementInfoModel>(
+                "/api/Element/SubmitNewElement", formData
+            );
+        }
+    }
+    private submitFile(file: File) {
+        const totalChunks = Math.ceil(file.size / this.CHUNK_SIZE);
+        const uploadId = crypto.randomUUID(); // Unique ID to group chunks on the server
+
+        return range(0, totalChunks).pipe(
+            concatMap(chunkIndex => {
+                const start = chunkIndex * this.CHUNK_SIZE;
+                const end = Math.min(start + this.CHUNK_SIZE, file.size);
+
+                // Slice creates a lightweight Blob without loading the whole file into RAM
+                const chunkBlob = file.slice(start, end);
+
+                const formData = new FormData();
+                formData.append('chunkBlob', chunkBlob);
+                formData.append('uploadId', uploadId);
+                formData.append('fileName', file.name);
+                formData.append('chunkIndex', chunkIndex.toString());
+                formData.append('totalChunks', totalChunks.toString());
+
+                return this.httpClient.post<{
+                    uploadId: string,
+                    completed: boolean,
+                    chunkIndex?: number,
+                    fileUrl?: string,
+                }>(
+                    "/api/Elements/SubmitFile", formData
+                )
+            })
         );
     }
 
     submitElementChanges(clientInfo: ElementInfoModel, serverInfo: ElementInfoModel) {
-        if (clientInfo.id !== serverInfo.id) return;
-
         const formData = new FormData();
+
         formData.append("elementId", clientInfo.id);
+
         if (clientInfo.order !== serverInfo.order) {
             formData.append("order", clientInfo.order.toString());
         }

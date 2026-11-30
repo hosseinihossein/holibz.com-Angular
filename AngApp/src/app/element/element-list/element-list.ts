@@ -25,6 +25,7 @@ import { catchError, concat, concatMap, from, map, Observable, of, tap, toArray 
 export class ElementList implements OnInit, AfterViewInit {
   readonly infoModels = input<ElementInfoModel[]>([]);
   readonly editMode = input(false);
+  readonly parentDocumentId = input.required<string>();
   readonly saveNeeded = model();
 
   readonly viewportScroller = inject(ViewportScroller);
@@ -34,7 +35,7 @@ export class ElementList implements OnInit, AfterViewInit {
   readonly dialog = inject(MatDialog);
   readonly elementService = inject(ElementService);
 
-  readonly templateElementInfoModels = ElementTypes.map(t => new ElementInfoModel({ type: t }) /*this.getElementTemplateInfoModel(t)*/);
+  readonly templateElementInfoModels = ElementTypes.map(t => new ElementInfoModel({ type: t, parentDocumentId: this.parentDocumentId() }));
   readonly sortedElementInfoModels = linkedSignal<ElementInfoModel[]>(() =>
     [...this.infoModels()].sort((a, b) => a.order - b.order)
   );

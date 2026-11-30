@@ -58,7 +58,7 @@ export type ElementType = (typeof ElementTypes)[number];
 
 export class ElementInfoModel {
   id: string = null!;
-  ownerId: string = null!;
+  ownerId?: string = null!;
   parentDocumentId: string = null!;
   type: ElementType = null!;
   value: string = null!;
@@ -67,10 +67,11 @@ export class ElementInfoModel {
   lastUpdatedAt: Date = null!;
   createdAt: Date = null!;
   file?: File;
+  fileUploadStatus?: { uploadId: string, completed: boolean, chunkIndex?: number, fileUrl?: string };
 
   constructor(elementInfo: {
     id?: string,
-    ownerId: string,
+    ownerId?: string,
     parentDocumentId: string,
     type: ElementType,
     value?: string,
@@ -79,6 +80,7 @@ export class ElementInfoModel {
     lastUpdatedAt?: Date,
     createdAt?: Date,
     file?: File,
+    fileUploadStatus?: { uploadId: string, completed: boolean, chunkIndex?: number, fileUrl?: string },
   }) {
     this.id = elementInfo.id ?? `template-${elementInfo.type}`;
     this.ownerId = elementInfo.ownerId;
@@ -89,6 +91,7 @@ export class ElementInfoModel {
     this.lastUpdatedAt = elementInfo.lastUpdatedAt ?? new Date(Date.now());
     this.createdAt = elementInfo.createdAt ?? new Date(Date.now());
     this.file = elementInfo.file;
+    this.fileUploadStatus = elementInfo.fileUploadStatus;
 
     if (elementInfo.value) {
       this.value = elementInfo.value;
