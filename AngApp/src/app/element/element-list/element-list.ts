@@ -396,7 +396,7 @@ export class ElementList implements OnInit, AfterViewInit {
             if (serverInfo.equals(clientInfo)) {
               return of(clientInfo);
             }
-            return this.elementService.submitElementChanges(clientInfo);
+            return this.elementService.submitElementChanges(clientInfo, serverInfo);
           }),
           catchError(err => {
             console.error(`Failed to submit new element with ID ${clientInfo.id}:`, err);

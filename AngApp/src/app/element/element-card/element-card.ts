@@ -61,9 +61,10 @@ export class ElementInfoModel {
   type: ElementType = null!;
   value: string = null!;
   order: number = null!;
-  title?: string = null!;
+  title?: string;
   lastUpdatedAt: Date = null!;
   createdAt: Date = null!;
+  file?: File;
 
   constructor(elementInfo: {
     id?: string,
@@ -73,6 +74,7 @@ export class ElementInfoModel {
     title?: string,
     lastUpdatedAt?: Date,
     createdAt?: Date,
+    file?: File,
   }) {
     this.id = elementInfo.id ?? `template-${elementInfo.type}`;
     this.type = elementInfo.type;
@@ -80,6 +82,7 @@ export class ElementInfoModel {
     this.title = elementInfo.title;
     this.lastUpdatedAt = elementInfo.lastUpdatedAt ?? new Date(Date.now());
     this.createdAt = elementInfo.createdAt ?? new Date(Date.now());
+    this.file = elementInfo.file;
 
     if (elementInfo.value) {
       this.value = elementInfo.value;

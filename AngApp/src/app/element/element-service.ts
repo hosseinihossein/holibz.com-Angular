@@ -19,10 +19,41 @@ export class ElementService {
     }
 
     submitNewElement(elmntInfo: ElementInfoModel) {
-        return this.httpClient.post<ElementInfoModel>("", elmntInfo);
+        const formData = new FormData();
+
+        formData.append("order", elmntInfo.order.toString());
+        formData.append('value', elmntInfo.value);
+        formData.append("type", elmntInfo.type);
+
+        if (elmntInfo.file) {
+            formData.append("file", elmntInfo.file);
+        }
+
+        if (elmntInfo.title) {
+            formData.append("title", elmntInfo.title);
+        }
+
+        return this.httpClient.post<ElementInfoModel>(
+            "/api/Element/SubmitNewElement", formData
+        );
     }
-    submitElementChanges(elmntInfo: ElementInfoModel) {
-        return this.httpClient.post<ElementInfoModel>("", elmntInfo);
+
+    submitElementChanges(clientInfo: ElementInfoModel, serverInfo: ElementInfoModel) {
+        const formData = new FormData();
+
+        if (clientInfo.order !== serverInfo.order) {
+            formData.append("order", clientInfo.order.toString());
+        }
+        if (clientInfo.title !== serverInfo.title) {
+            formData.append("title", clientInfo.title ?? "");
+        }
+        if (clientInfo.value !== serverInfo.value) {
+            formData.append("value", clientInfo.value);
+        }
+
+        return this.httpClient.post<ElementInfoModel>(
+            "/api/Element/SubmitElementChanges", formData
+        );
     }
 
     deleteElement(elmntId: string) {
