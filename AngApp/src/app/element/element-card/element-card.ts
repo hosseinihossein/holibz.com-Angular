@@ -58,6 +58,8 @@ export type ElementType = (typeof ElementTypes)[number];
 
 export class ElementInfoModel {
   id: string = null!;
+  ownerId: string = null!;
+  parentDocumentId: string = null!;
   type: ElementType = null!;
   value: string = null!;
   order: number = null!;
@@ -68,6 +70,8 @@ export class ElementInfoModel {
 
   constructor(elementInfo: {
     id?: string,
+    ownerId: string,
+    parentDocumentId: string,
     type: ElementType,
     value?: string,
     order?: number,
@@ -77,6 +81,8 @@ export class ElementInfoModel {
     file?: File,
   }) {
     this.id = elementInfo.id ?? `template-${elementInfo.type}`;
+    this.ownerId = elementInfo.ownerId;
+    this.parentDocumentId = elementInfo.parentDocumentId;
     this.type = elementInfo.type;
     this.order = elementInfo.order ?? 0;
     this.title = elementInfo.title;

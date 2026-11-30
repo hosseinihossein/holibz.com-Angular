@@ -20,13 +20,15 @@ export class ElementService {
 
     submitNewElement(elmntInfo: ElementInfoModel) {
         const formData = new FormData();
-
+        formData.append("parentDocumentId", elmntInfo.parentDocumentId);
         formData.append("order", elmntInfo.order.toString());
-        formData.append('value', elmntInfo.value);
         formData.append("type", elmntInfo.type);
 
         if (elmntInfo.file) {
             formData.append("file", elmntInfo.file);
+        }
+        else {
+            formData.append('value', elmntInfo.value);
         }
 
         if (elmntInfo.title) {
@@ -39,8 +41,10 @@ export class ElementService {
     }
 
     submitElementChanges(clientInfo: ElementInfoModel, serverInfo: ElementInfoModel) {
-        const formData = new FormData();
+        if (clientInfo.id !== serverInfo.id) return;
 
+        const formData = new FormData();
+        formData.append("elementId", clientInfo.id);
         if (clientInfo.order !== serverInfo.order) {
             formData.append("order", clientInfo.order.toString());
         }
