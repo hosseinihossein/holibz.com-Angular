@@ -67,7 +67,7 @@ export class ElementInfoModel {
   lastUpdatedAt: Date = null!;
   createdAt: Date = null!;
   file?: File;
-  fileUploadStatus?: { uploadId: string, completed: boolean, chunkIndex?: number, fileUrl?: string };
+  fileUploadStatus?: { completed: boolean, chunkIndex?: number, totalChunks: number };
 
   constructor(elementInfo: {
     id?: string,
@@ -80,7 +80,7 @@ export class ElementInfoModel {
     lastUpdatedAt?: Date,
     createdAt?: Date,
     file?: File,
-    fileUploadStatus?: { uploadId: string, completed: boolean, chunkIndex?: number, fileUrl?: string },
+    fileUploadStatus?: { completed: boolean, chunkIndex?: number, totalChunks: number },
   }) {
     this.id = elementInfo.id ?? `template-${elementInfo.type}`;
     this.ownerId = elementInfo.ownerId;

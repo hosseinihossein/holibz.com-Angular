@@ -1,14 +1,14 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { ElementInfoModel } from './element-card/element-card';
-import { catchError, concatMap, from, last, Observable, of, range } from 'rxjs';
+import { catchError, concatMap, from, last, map, Observable, of, range } from 'rxjs';
 
 @Service()
 export class ElementService {
     private readonly httpClient = inject(HttpClient);
 
-    // 5 MB per chunk (safe for default Kestrel/NGINX limits)
-    private readonly CHUNK_SIZE = 5 * 1024 * 1024;
+    // 1 MB per chunk (safe for default Kestrel/NGINX limits)
+    private readonly CHUNK_SIZE = 1 * 1024 * 1024;
 
     readonly GetElementInfoModelsOfDoc_Url = "/api/Element/GetElementInfoModelsOfDoc?docId="
     readonly GetElementInfo_Url = "/api/Element/GetElementInfo?elementId=";
@@ -34,7 +34,17 @@ export class ElementService {
         }
 
         if (elmntInfo.file) {
-            const fileChunks$ = this.submitFile(elmntInfo.file);
+            return this.httpClient.post<ElementInfoModel>(
+                "/api/Element/SubmitNewElement", formData
+            ).pipe(
+                concatMap(newElementInfo => {
+                    return this.submitFile(newElementInfo, elmntInfo.file!);
+                }),
+            );
+
+
+
+            /*const fileChunks$ = this.submitFile(elmntInfo.file);
 
             return fileChunks$.pipe(
                 concatMap(fileRes => {
@@ -51,7 +61,7 @@ export class ElementService {
                         return of(elmntInfo);
                     }
                 }),
-            );
+            );*/
         }
         else {
             formData.append('value', elmntInfo.value);
@@ -61,9 +71,9 @@ export class ElementService {
             );
         }
     }
-    private submitFile(file: File) {
+    private submitFile(elementInfo: ElementInfoModel, file: File) {
         const totalChunks = Math.ceil(file.size / this.CHUNK_SIZE);
-        const uploadId = crypto.randomUUID(); // Unique ID to group chunks on the server
+        //const uploadId = crypto.randomUUID(); // Unique ID to group chunks on the server
 
         return range(0, totalChunks).pipe(
             concatMap(chunkIndex => {
@@ -75,19 +85,22 @@ export class ElementService {
 
                 const formData = new FormData();
                 formData.append('chunkBlob', chunkBlob);
-                formData.append('uploadId', uploadId);
-                formData.append('fileName', file.name);
+                formData.append('elementId', elementInfo.id);
+                formData.append('fileUrl', elementInfo.value);
                 formData.append('chunkIndex', chunkIndex.toString());
                 formData.append('totalChunks', totalChunks.toString());
 
                 return this.httpClient.post<{
-                    uploadId: string,
                     completed: boolean,
                     chunkIndex?: number,
-                    fileUrl?: string,
                 }>(
                     "/api/Elements/SubmitFile", formData
-                )
+                ).pipe(
+                    map((res) => {
+                        elementInfo.fileUploadStatus = { ...res, totalChunks: totalChunks };
+                        return new ElementInfoModel(elementInfo);
+                    }),
+                );
             })
         );
     }
@@ -108,14 +121,14 @@ export class ElementService {
         }
 
         return this.httpClient.post<ElementInfoModel>(
-            "/api/Element/SubmitElementChanges", formData
+            "/api/Element/SubmitChanges", formData
         );
     }
 
     deleteElement(elmntId: string) {
         const httpParams = new HttpParams().append('elementId', elmntId);
         return this.httpClient.delete<{ success: boolean }>(
-            "/api/Element/DeleteElement", { params: httpParams }
+            "/api/Element/Delete", { params: httpParams }
         );
     }
 }
