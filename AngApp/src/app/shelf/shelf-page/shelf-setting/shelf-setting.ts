@@ -65,7 +65,7 @@ export class ShelfSetting {
   setImage() {
     this.dialog.open<GetImage, GetImage_DataModel, GetImage_ResultModel>(GetImage, {
       data: {
-        hasTitle: false,
+        //hasTitle: false,
         imageSize: 128 * 1024,// 128 KB
       }
     }).afterClosed().subscribe((result) => {

@@ -1,0 +1,1 @@
+import{Gn as lb,It as Tw,Lt as Ul,r as $l}from"./chunk-BH7-hhdl.js";var r=class s{static ɵfac=function(e){return new(e||s)};static ɵcmp=Tw({type:s,selectors:[[`app-reset-password`]],decls:2,vars:0,template:function(e,p){e&1&&(Ul(0,`p`),lb(1,`reset-password works!`),$l())},encapsulation:2})};export{r as ResetPassword};
