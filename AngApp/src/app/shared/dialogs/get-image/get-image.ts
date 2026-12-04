@@ -6,8 +6,8 @@ import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 
 @Component({
-  imports: [MatDialogContent, MatFormField, MatButton, MatDialogActions, MatDialogClose, MatLabel,
-    MatInput, MatError, FormField
+  imports: [MatDialogContent, MatButton, MatDialogActions, MatDialogClose,
+    //MatInput, MatError, FormField, MatFormField, MatLabel
   ],
   selector: 'app-get-image',
   styleUrl: './get-image.css',
@@ -22,7 +22,7 @@ export class GetImage {
 
   canvas = viewChild<ElementRef<HTMLCanvasElement>>("canvas");
 
-  titleModel = signal({ Title: '' });
+  /*titleModel = signal({ Title: '' });
   titleForm = form(this.titleModel,
     (schemaPath) => {
       if (this.data.hasTitle) {
@@ -31,7 +31,7 @@ export class GetImage {
         maxLength(schemaPath.Title, 60, { message: 'Title cannot be more than 60 characters!' });
       }
     }
-  );
+  );*/
 
   onSelectImage(event: Event) {
     const input = event.target as HTMLInputElement;
@@ -104,11 +104,11 @@ export class GetImage {
 }
 
 export interface GetImage_DataModel {
-  hasTitle: boolean;
+  //hasTitle: boolean;
   imageSize?: number;
 }
 export interface GetImage_ResultModel {
   file: File;
-  title: string;
+  //title: string;
 }
 

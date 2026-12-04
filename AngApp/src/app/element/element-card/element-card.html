@@ -1,5 +1,8 @@
 <mat-card appearance="outlined" [class.showBorder]="editMode()||moreMenuOpened()">
     <mat-card-header [style.paddingTop.px]="editMode() ? 16 : 0" [style.paddingBottom.px]="editMode() ? 16 : 0">
+        @if(elementInfoModel().fileUploadStatus){
+        <span>{{elementInfoModel().fileUploadStatus | json}}</span>
+        }
         @if(editMode()){
         <button matIconButton class="dragBtn" cdkDragHandle>
             <mat-icon>drag_pan</mat-icon>
@@ -82,12 +85,16 @@
         }
         }
     </mat-card-content>
-    @if(editMode() && childElement()?.editable){
     <mat-card-actions align="end">
-        <button matButton="" (click)="editElement()">
+        <button matButton="" (click)="this.childElement()?.edit()">
             <mat-icon>edit</mat-icon>
             Edit
         </button>
+        @if(editMode() && fileEditable()){
+        <button matButton="" (click)="this.childElement()?.editFile();">
+            <mat-icon>edit</mat-icon>
+            Edit File
+        </button>
+        }
     </mat-card-actions>
-    }
 </mat-card>

@@ -2,6 +2,8 @@ import { Component, inject, input, output, OutputEmitterRef } from '@angular/cor
 import { BaseElement, ElementInfoModel } from '../../element-card/element-card';
 import { MatDialog } from '@angular/material/dialog';
 import { NgOptimizedImage } from '@angular/common';
+import { EditInputText, EditInputTextDataModel, EditInputTextResultModel } from '../../../shared/dialogs/edit-input-text/edit-input-text';
+import { GetImage, GetImage_DataModel, GetImage_ResultModel } from '../../../shared/dialogs/get-image/get-image';
 
 @Component({
   imports: [NgOptimizedImage],
@@ -17,8 +19,32 @@ export class ImgElement implements BaseElement {
 
   readonly editable: boolean = false;
 
+  constructor() { }
   edit(): void {
-    throw new Error('Method not implemented.');
+    this.dialog.open<EditInputText, EditInputTextDataModel, EditInputTextResultModel>(EditInputText, {
+      data: {
+        label: "File Title",
+        maxLength: 60,
+        value: this.elementInfo().value,
+      }
+    }).afterClosed().subscribe(result => {
+      if (result?.value) {
+        this.elementInfo().title = result.value;
+        this.edited.emit();
+      }
+    });
+  }
+  editFile(): void {
+    this.dialog.open<GetImage, GetImage_DataModel, GetImage_ResultModel>(GetImage, {
+      /*data: {
+        
+      }*/
+    }).afterClosed().subscribe(result => {
+      if (result?.file) {
+        this.elementInfo().file = result.file;
+        this.edited.emit();
+      }
+    });
   }
 
   openLargeImage() {

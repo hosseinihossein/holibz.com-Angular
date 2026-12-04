@@ -18,12 +18,13 @@ import { VoiceElement } from '../element-types/voice-element/voice-element';
 import { YoutubeElement } from '../element-types/youtube-element/youtube-element';
 import { ElementService } from '../element-service';
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
+import { JsonPipe } from '@angular/common';
 
 @Component({
   imports: [MatCard, MatCardHeader, MatCardContent, MatIconButton, MatIcon, MatMenu, MatMenuItem,
     MatMenuTrigger, H1Element, H2Element, PElement, CodeElement, FileElement, HanddrawElement,
     ImgElement, LinkElement, TabElement, TableElement, VideoElement, VoiceElement, YoutubeElement,
-    MatCardActions, MatButton, CdkDragHandle],
+    MatCardActions, MatButton, CdkDragHandle, JsonPipe,],
   selector: 'app-element-card',
   styleUrl: './element-card.css',
   templateUrl: './element-card.html',
@@ -43,18 +44,22 @@ export class ElementCard {
   readonly moreMenuOpened = signal(false);
 
   readonly childElement = viewChild<BaseElement>("childElement");
+  readonly fileEditable = computed(() => {
+    if (FileElementTypes.includes(this.elementInfoModel().type) &&
+      this.elementInfoModel().id.startsWith("template-")) {
+      return true;
+    }
+    return false;
+  });
 
   constructor() { }
-
-  editElement() {
-    this.childElement()?.edit();
-  }
 
 }
 
 export const ElementTypes = ["h1", "h2", "p", "code", "num-list", "bul-list", "handdraw", "img", "video", "youtube", "voice", "file", "link", "table", "tab"] as const;
 export type ElementType = (typeof ElementTypes)[number];
 //"h1" | "h2" | "p" | "img" | "code" | "file" | "link" | "video" | "voice" | "youtube" | "handdraw" | "table" | "tab";
+const FileElementTypes = ["img", "video", "voice", "file", "handdraw"];
 
 export class ElementInfoModel {
   id: string = null!;
@@ -171,6 +176,6 @@ export class ElementInfoModel {
 export interface BaseElement {
   elementInfo: InputSignal<ElementInfoModel>;
   edited: OutputEmitterRef<void>;
-  editable: boolean;
   edit(): void;
+  editFile(): void;
 }

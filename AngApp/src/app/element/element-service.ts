@@ -24,10 +24,13 @@ export class ElementService {
 
     submitNewElement(elmntInfo: ElementInfoModel) {
         const formData = new FormData();
-        //let fileChunks$: Observable<{ completed: boolean; chunkIndex?: number; fileName?: string; }> | null = null;
         formData.append("parentDocumentId", elmntInfo.parentDocumentId);
         formData.append("order", elmntInfo.order.toString());
         formData.append("type", elmntInfo.type);
+
+        if (elmntInfo.file) {
+            formData.append("value", elmntInfo.file.name);
+        }
 
         if (elmntInfo.title) {
             formData.append("title", elmntInfo.title);
@@ -41,27 +44,6 @@ export class ElementService {
                     return this.submitFile(newElementInfo, elmntInfo.file!);
                 }),
             );
-
-
-
-            /*const fileChunks$ = this.submitFile(elmntInfo.file);
-
-            return fileChunks$.pipe(
-                concatMap(fileRes => {
-                    if (fileRes.completed && fileRes.fileUrl) {
-
-                        formData.append("value", fileRes.fileUrl);
-
-                        return this.httpClient.post<ElementInfoModel>(
-                            "/api/Element/SubmitNewElement", formData
-                        );
-                    }
-                    else {
-                        elmntInfo.fileUploadStatus = fileRes;
-                        return of(elmntInfo);
-                    }
-                }),
-            );*/
         }
         else {
             formData.append('value', elmntInfo.value);
@@ -71,7 +53,7 @@ export class ElementService {
             );
         }
     }
-    private submitFile(elementInfo: ElementInfoModel, file: File) {
+    private submitFile(newElementInfo: ElementInfoModel, file: File) {
         const totalChunks = Math.ceil(file.size / this.CHUNK_SIZE);
         //const uploadId = crypto.randomUUID(); // Unique ID to group chunks on the server
 
@@ -85,8 +67,8 @@ export class ElementService {
 
                 const formData = new FormData();
                 formData.append('chunkBlob', chunkBlob);
-                formData.append('elementId', elementInfo.id);
-                formData.append('fileUrl', elementInfo.value);
+                formData.append('elementId', newElementInfo.id);
+                formData.append('fileName', newElementInfo.value);
                 formData.append('chunkIndex', chunkIndex.toString());
                 formData.append('totalChunks', totalChunks.toString());
 
@@ -97,8 +79,8 @@ export class ElementService {
                     "/api/Elements/SubmitFile", formData
                 ).pipe(
                     map((res) => {
-                        elementInfo.fileUploadStatus = { ...res, totalChunks: totalChunks };
-                        return new ElementInfoModel(elementInfo);
+                        newElementInfo.fileUploadStatus = { ...res, totalChunks: totalChunks };
+                        return new ElementInfoModel(newElementInfo);
                     }),
                 );
             })
@@ -131,4 +113,12 @@ export class ElementService {
             "/api/Element/Delete", { params: httpParams }
         );
     }
+}
+
+interface NewElement_FormModel {
+    parentDocumentId: string;
+    type: string;
+    order: number;
+    title: string;
+    value: string;
 }

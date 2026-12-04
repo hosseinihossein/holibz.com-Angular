@@ -24,6 +24,11 @@ export class CodeElement implements BaseElement {
 
   codePreElement = viewChild<ElementRef<HTMLPreElement>>("codePre");
 
+  constructor() { }
+  editFile(): void {
+    throw new Error('Method not implemented.');
+  }
+
   copyCode() {
     if (this.codePreElement()) {
       let code = this.codePreElement()!.nativeElement.innerHTML ?? '';

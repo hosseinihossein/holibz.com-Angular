@@ -16,6 +16,11 @@ export class PElement implements BaseElement {
 
   readonly dialog = inject(MatDialog);
 
+  constructor() { }
+  editFile(): void {
+    throw new Error('Method not implemented.');
+  }
+
   edit(): void {
     this.dialog.open<EditTextarea, EditTextareaDataModel, EditTextareaResultModel>(EditTextarea, {
       data: {

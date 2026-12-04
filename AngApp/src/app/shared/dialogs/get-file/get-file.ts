@@ -6,49 +6,55 @@ import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 
 @Component({
-  imports: [MatDialogContent, MatFormField, MatButton, MatDialogActions, MatDialogClose, MatLabel,
-    MatInput, MatError, FormField],
+  imports: [MatDialogContent, MatButton, MatDialogActions, MatDialogClose,
+    //MatInput, MatError, FormField, MatFormField, MatLabel
+  ],
   selector: 'app-get-file',
   styleUrl: './get-file.css',
   templateUrl: './get-file.html',
 })
 export class GetFile {
   readonly dialogRef = inject(MatDialogRef<GetFile>);
-  readonly data = inject<{
-    fileSize?:number,
-  }>(MAT_DIALOG_DATA);
+  readonly data = inject<GetFile_DataModel>(MAT_DIALOG_DATA);
 
   selectedFile = signal<File | null>(null);
   fileNameSrc = signal<string>('');
-  fileSizeError = signal<string|null>(null);
+  fileSizeError = signal<string | null>(null);
 
   fileName = viewChild<ElementRef<HTMLImageElement>>("fileName");
 
-  titleModel = signal({Title:''});
+  /*titleModel = signal({ Title: '' });
   titleForm = form(this.titleModel,
-    (schemaPath)=>{
-      required(schemaPath.Title,{message:'Title is required!'});
-      minLength(schemaPath.Title, 3, {message: 'Title cannot be less than 3 characters!'});
-      maxLength(schemaPath.Title, 60, {message: 'Title cannot be more than 60 characters!'});
+    (schemaPath) => {
+      required(schemaPath.Title, { message: 'Title is required!' });
+      minLength(schemaPath.Title, 3, { message: 'Title cannot be less than 3 characters!' });
+      maxLength(schemaPath.Title, 60, { message: 'Title cannot be more than 60 characters!' });
     }
-  );
+  );*/
 
-  onSelectFile(event:Event){
+  onSelectFile(event: Event) {
     const input = event.target as HTMLInputElement;
     if (input.files && /*input.files.length > 0 &&*/ input.files[0]) {
-      if(this.data.fileSize && (input.files[0].size > this.data.fileSize)){
+      if (this.data.fileSize && (input.files[0].size > this.data.fileSize)) {
         this.fileSizeError.set(
           `Size of the choosen file cannot be more than ${this.data.fileSize / 1024} KB!`
         );
       }
-      else{
+      else {
         this.selectedFile.set(input.files[0]);
         this.fileNameSrc.set(this.selectedFile()!.name);
       }
     }
-    else{
+    else {
       this.selectedFile.set(null);
       this.fileNameSrc.set('');
     }
   }
+}
+
+export interface GetFile_DataModel {
+  fileSize?: number;
+}
+export interface GetFile_ResultModel {
+  file: File;
 }

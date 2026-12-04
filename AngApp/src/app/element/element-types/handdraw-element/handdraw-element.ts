@@ -17,6 +17,11 @@ export class HanddrawElement implements BaseElement {
 
   readonly dialog = inject(MatDialog);
 
+  constructor() { }
+  editFile(): void {
+    throw new Error('Method not implemented.');
+  }
+
   edit(): void {
     throw new Error('Method not implemented.');
   }
