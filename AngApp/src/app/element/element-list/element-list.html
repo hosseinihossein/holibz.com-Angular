@@ -9,7 +9,7 @@
         <h3 style="text-align: center;">Elements</h3>
         <div cdkDropList [cdkDropListData]="templateElementInfoModels" [cdkDropListConnectedTo]="[elementsList()!]"
             cdkDropListSortingDisabled cdkDropListHasAnchor class="element-list">
-            @for(tempElmntInfo of templateElementInfoModels; track tempElmntInfo){
+            @for(tempElmntInfo of templateElementInfoModels(); track tempElmntInfo){
             <button matFab extended cdkDrag [cdkDragData]="tempElmntInfo">
                 <mat-icon>{{getIconIdForElementType(tempElmntInfo.type)}}</mat-icon>
                 <span class="template-name">{{getNameForElementType(tempElmntInfo.type)}}</span>

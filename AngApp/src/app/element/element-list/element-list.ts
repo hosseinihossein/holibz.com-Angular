@@ -11,6 +11,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDelete, ConfirmDeleteDataModel, ConfirmDeleteResultModel } from '../../shared/dialogs/confirm-delete/confirm-delete';
 import { ElementService } from '../element-service';
 import { catchError, concat, concatMap, from, map, Observable, of, tap, toArray } from 'rxjs';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   imports: [MatSidenavContainer, MatSidenav, MatSidenavContent, CdkDrag, CdkDropList, MatFabButton,
@@ -25,7 +27,7 @@ import { catchError, concat, concatMap, from, map, Observable, of, tap, toArray 
 export class ElementList implements OnInit, AfterViewInit {
   readonly infoModels = input<ElementInfoModel[]>([]);
   readonly editMode = input(false);
-  readonly parentDocumentId = input.required<string>();
+  //readonly parentDocumentId = input.required<string>();
   readonly saveNeeded = model();
 
   readonly viewportScroller = inject(ViewportScroller);
@@ -34,8 +36,16 @@ export class ElementList implements OnInit, AfterViewInit {
   readonly identitySerice = inject(IdentityService);
   readonly dialog = inject(MatDialog);
   readonly elementService = inject(ElementService);
+  readonly activatedRoute = inject(ActivatedRoute);
 
-  readonly templateElementInfoModels = ElementTypes.map(t => new ElementInfoModel({ type: t, parentDocumentId: this.parentDocumentId() }));
+  private params = toSignal(this.activatedRoute.paramMap);
+  readonly parentDocumentId = computed(() => this.params()?.get("docId"));
+  readonly templateElementInfoModels = computed<ElementInfoModel[]>(() => {
+    if (this.parentDocumentId()) {
+      return ElementTypes.map(t => new ElementInfoModel({ type: t, parentDocumentId: this.parentDocumentId()! }));
+    }
+    return [];
+  });
   readonly sortedElementInfoModels = linkedSignal<ElementInfoModel[]>(() =>
     [...this.infoModels()].sort((a, b) => a.order - b.order)
   );

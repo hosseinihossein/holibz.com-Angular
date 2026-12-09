@@ -1,5 +1,5 @@
-<app-element-list [parentDocumentId]="docId()!" [editMode]="editMode()" [infoModels]="elementInfoModels()"
-    [(saveNeeded)]="saveNeeded" id="Introduction">
+<app-element-list [editMode]="editMode()" [infoModels]="elementInfoModels()" [(saveNeeded)]="saveNeeded"
+    id="Introduction">
     <mat-card appearance="outlined">
         <app-card-tag iconName="menu_book" tagName="Document"></app-card-tag>
         @if(isMine()){
