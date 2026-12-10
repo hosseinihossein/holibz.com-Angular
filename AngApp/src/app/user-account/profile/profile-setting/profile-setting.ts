@@ -1,12 +1,11 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
-import { MatButton, MatFabButton, MatIconButton } from '@angular/material/button';
+import { Component, computed, inject, signal } from '@angular/core';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { WaitSpinner } from '../../../shared/components/wait-spinner/wait-spinner';
 import { MatDialog } from '@angular/material/dialog';
-import { httpResource } from '@angular/common/http';
 import { IdentityService } from '../../../identity/identity-service';
 import { ProfileService } from '../profile-service';
 import { GetImage, GetImage_DataModel, GetImage_ResultModel } from '../../../shared/dialogs/get-image/get-image';
@@ -30,6 +29,9 @@ export class ProfileSetting {
   dialog = inject(MatDialog);
 
   displayWaitSpinner = signal(false);
+  readonly avatarUrl = computed(() =>
+    this.profileService.getAvatarUrl(this.profileService.myProfileInfo.value())
+  );
 
   constructor() {
     this.identityService.getAntiForgeryToken.reload();

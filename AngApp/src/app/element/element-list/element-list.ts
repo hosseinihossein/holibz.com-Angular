@@ -91,7 +91,7 @@ export class ElementList implements OnInit, AfterViewInit {
         );
 
         for (const heading of headings) {
-          const htmlElement = this.document.getElementById(heading.id);
+          const htmlElement = this.document.getElementById(heading._id);
           if (htmlElement) {
             observer.observe(htmlElement);
           }
@@ -133,10 +133,10 @@ export class ElementList implements OnInit, AfterViewInit {
     // 2. Push the new array reference into your writable signal
     this.sortedElementInfoModels.set(
       updatedList.map((value, index) => {
-        if (value.id.startsWith("template-") && value.id.indexOf("_") < 0) {
+        if (value._id.startsWith("template-") && value._id.indexOf("_") < 0) {
           const cloned = new ElementInfoModel(value);
           cloned.order = index;
-          cloned.id = `${cloned.id}_${Date.now()}`;
+          cloned._id = `${cloned._id}_${Date.now()}`;
           return cloned;
         }
         value.order = index;
@@ -368,10 +368,10 @@ export class ElementList implements OnInit, AfterViewInit {
           })
         );
 
-        if (!elmntInfo.id.startsWith("template-")) {
-          this.deletedElementIds().push(elmntInfo.id);
+        if (!elmntInfo._id.startsWith("template-")) {
+          this.deletedElementIds().push(elmntInfo._id);
           this.saveNeeded.set(true);
-          console.log("An element set to be deleted. id: " + elmntInfo.id);
+          console.log("An element set to be deleted. id: " + elmntInfo._id);
         }
       }
     });
@@ -393,16 +393,16 @@ export class ElementList implements OnInit, AfterViewInit {
     const elementInfoModels = this.sortedElementInfoModels();
     const saveElements$ = from(elementInfoModels).pipe(
       concatMap(clientInfo => {
-        if (clientInfo.id.startsWith("template-")) {
+        if (clientInfo._id.startsWith("template-")) {
           return this.elementService.submitNewElement(clientInfo).pipe(
             catchError(err => {
-              console.error(`Failed to submit new element with ID ${clientInfo.id}:`, err);
+              console.error(`Failed to submit new element with ID ${clientInfo._id}:`, err);
               return of(clientInfo);// Keep original in list if save failed
             })
           );
         }
 
-        return this.elementService.getElementInfo(clientInfo.id).pipe(
+        return this.elementService.getElementInfo(clientInfo._id).pipe(
           concatMap(serverInfo => {
             if (serverInfo.equals(clientInfo)) {
               return of(clientInfo);
@@ -410,7 +410,7 @@ export class ElementList implements OnInit, AfterViewInit {
             return this.elementService.submitElementChanges(clientInfo, serverInfo);
           }),
           catchError(err => {
-            console.error(`Failed to submit new element with ID ${clientInfo.id}:`, err);
+            console.error(`Failed to submit new element with ID ${clientInfo._id}:`, err);
             return of(clientInfo);
           })
         );

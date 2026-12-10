@@ -30,10 +30,14 @@ export class LibraryPage {
   private params = toSignal(this.activatedRoute.paramMap);
   readonly libId = computed(() => this.params()?.get("libId"));
 
-  libCardInfo = httpResource<LibraryCardModel>(() =>
+  readonly libCardInfo = httpResource<LibraryCardModel>(() =>
     this.libId() ?
       this.libService.GetLibraryCardInfo_Url + this.libId() :
       undefined
+  );
+
+  readonly libImageUrl = computed(() =>
+    this.libService.getLibraryImage(this.libCardInfo.value())
   );
 
   readonly isMine = computed(() => this.identityService.isAuthenticated() &&

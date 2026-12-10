@@ -10,7 +10,7 @@ export class ProfileService {
   private readonly identityService = inject(IdentityService);
 
   readonly GetProfileInfo_Url = "/api/UserProfile/GetProfileInfo?userId=";
-  readonly GetAvatarUrl_Url = "/api/UserProfile/GetAvatarUrl?userId=";
+  //readonly GetAvatarUrl_Url = "/api/UserProfile/GetAvatarUrl?userId=";
 
   readonly myProfileInfo = httpResource<UserProfileInfo>(() =>
     this.identityService.isAuthenticated() ?
@@ -19,6 +19,19 @@ export class ProfileService {
   );
 
   constructor() { }
+
+  getAvatarUrl(profileInfo?: UserProfileInfo) {
+    if (!profileInfo) {
+      return null;
+    }
+    if (profileInfo.hasImage) {
+      return `/api/Storage/GetUserImage?userId=${profileInfo._id}&v=${profileInfo.imageVersion}`;
+    }
+    if (profileInfo.avatarUrl) {
+      return profileInfo.avatarUrl;
+    }
+    return null;
+  }
 
   getUserAvatarUrl(userId: string) {
     let httpParams = new HttpParams().set('userId', userId);

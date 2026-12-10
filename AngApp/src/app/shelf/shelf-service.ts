@@ -11,6 +11,16 @@ export class ShelfService {
 
     constructor() { }
 
+    getShelfImage(shelfInfo?: { _id: string, ownerId: string, hasImage?: boolean, imageVersion?: number }) {
+        if (!shelfInfo) {
+            return null;
+        }
+        if (shelfInfo.hasImage) {
+            return `/api/Storage/GetShelfImage?userId=${shelfInfo.ownerId}&shelfId=${shelfInfo._id}&v=${shelfInfo.imageVersion}`;
+        }
+        return null;
+    }
+
     submitNewShelf(model: { newShelfModel: NewLibrary_ResultModel, parentLibId: string }) {
         let formData = new FormData();
         formData.append("Title", model.newShelfModel.title);

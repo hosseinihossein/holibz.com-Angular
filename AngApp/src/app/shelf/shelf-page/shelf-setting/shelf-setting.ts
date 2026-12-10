@@ -35,10 +35,14 @@ export class ShelfSetting {
   private params = toSignal(this.activatedRoute.paramMap);
   readonly shelfId = computed(() => this.params()?.get("shelfId"));
 
-  shelfCardInfo = httpResource<ShelfCardInfo>(() =>
+  readonly shelfCardInfo = httpResource<ShelfCardInfo>(() =>
     this.shelfId() ?
       this.shelfService.GetShelfCardInfo_Url + this.shelfId() :
       undefined
+  );
+
+  readonly shelfImageUrl = computed(() =>
+    this.shelfService.getShelfImage(this.shelfCardInfo.value())
   );
 
   readonly isMine = computed(() => this.identityService.isAuthenticated() &&

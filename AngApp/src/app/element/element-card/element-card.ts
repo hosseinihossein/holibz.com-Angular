@@ -38,15 +38,15 @@ export class ElementCard {
   readonly elementRef = inject(ElementRef);
   readonly elementService = inject(ElementService);
 
-  readonly isNewTemplate = computed(() => this.elementInfoModel().id.startsWith("template-") ? true : false);
-  readonly isIdUpdated = computed(() => this.elementInfoModel().id.indexOf("_") >= 0 ? true : false);
+  readonly isNewTemplate = computed(() => this.elementInfoModel()._id.startsWith("template-") ? true : false);
+  readonly isIdUpdated = computed(() => this.elementInfoModel()._id.indexOf("_") >= 0 ? true : false);
 
   readonly moreMenuOpened = signal(false);
 
   readonly childElement = viewChild<BaseElement>("childElement");
   readonly fileEditable = computed(() => {
     if (FileElementTypes.includes(this.elementInfoModel().type) &&
-      this.elementInfoModel().id.startsWith("template-")) {
+      this.elementInfoModel()._id.startsWith("template-")) {
       return true;
     }
     return false;
@@ -59,10 +59,10 @@ export class ElementCard {
 export const ElementTypes = ["h1", "h2", "p", "code", "num-list", "bul-list", "handdraw", "img", "video", "youtube", "voice", "file", "link", "table", "tab"] as const;
 export type ElementType = (typeof ElementTypes)[number];
 //"h1" | "h2" | "p" | "img" | "code" | "file" | "link" | "video" | "voice" | "youtube" | "handdraw" | "table" | "tab";
-const FileElementTypes = ["img", "video", "voice", "file", "handdraw"];
+export const FileElementTypes = ["img", "video", "voice", "file", "handdraw"];
 
 export class ElementInfoModel {
-  id: string = null!;
+  _id: string = null!;
   ownerId?: string = null!;
   parentDocumentId: string = null!;
   type: ElementType = null!;
@@ -75,7 +75,7 @@ export class ElementInfoModel {
   fileUploadStatus?: { completed: boolean, size?: number, chunkIndex?: number, totalChunks?: number };
 
   constructor(elementInfo: {
-    id?: string,
+    _id?: string,
     ownerId?: string,
     parentDocumentId: string,
     type: ElementType,
@@ -87,7 +87,7 @@ export class ElementInfoModel {
     file?: File,
     fileUploadStatus?: { completed: boolean, size?: number, chunkIndex?: number, totalChunks?: number },
   }) {
-    this.id = elementInfo.id ?? `template-${elementInfo.type}`;
+    this._id = elementInfo._id ?? `template-${elementInfo.type}`;
     this.ownerId = elementInfo.ownerId;
     this.parentDocumentId = elementInfo.parentDocumentId;
     this.type = elementInfo.type;
@@ -161,7 +161,7 @@ export class ElementInfoModel {
     if (!(other instanceof ElementInfoModel)) return false;
 
     // 3. Compare primitive properties
-    if (this.id !== other.id ||
+    if (this._id !== other._id ||
       this.value !== other.value ||
       this.order !== other.order ||
       this.title !== other.title

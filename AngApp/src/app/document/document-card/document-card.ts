@@ -11,6 +11,7 @@ import { IdentityService } from '../../identity/identity-service';
 import { ProfileService } from '../../user-account/profile/profile-service';
 import { CardTag } from '../../shared/components/card-tag/card-tag';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { UserProfileInfo } from '../../user-account/profile/profile';
 
 @Component({
   imports: [MatCard, MatCardHeader, MatCardSubtitle, MatCardContent, MatCardActions,
@@ -49,18 +50,22 @@ export class DocumentCard {
     this.otherOwnerUsername.value()?.username
   );
 
-  private readonly otherOwnerAvatarUrl = httpResource<{ avatarUrl: string }>(() => {
+  private readonly otherOwnerAvatarUrl = httpResource<UserProfileInfo>(() => {
     if (this.docCardInfo.value()) {
       return this.isMine() ? undefined :
-        this.profileService.GetAvatarUrl_Url + this.docCardInfo.value()?.ownerId
+        this.profileService.GetProfileInfo_Url + this.docCardInfo.value()?.ownerId
     }
     else return undefined;
   },
     { parse: (res: any) => res === null ? undefined : res }
   );
   readonly ownerAvatarUrl = computed(() => this.docCardInfo.value() && this.isMine() ?
-    this.profileService.myProfileInfo.value()?.avatarUrl :
-    this.otherOwnerAvatarUrl.value()?.avatarUrl
+    this.profileService.getAvatarUrl(this.profileService.myProfileInfo.value()) :
+    this.profileService.getAvatarUrl(this.otherOwnerAvatarUrl.value())
+  );
+
+  readonly docImageUrl = computed(() =>
+    this.docService.getDocumentImage(this.docCardInfo.value())
   );
 
   readonly appearance = signal<"outlined" | "raised" | "filled">("outlined");
@@ -81,8 +86,11 @@ export class DocumentCard {
 }
 
 export interface DocCardInfo {
+  _id: string;
+  ownerId: string;
   title: string;
   description?: string | null;
-  imageUrl?: string | null;
-  ownerId: string;
+  hasImage?: boolean;
+  imageVersion?: number;
+  imageSize?: number;
 }

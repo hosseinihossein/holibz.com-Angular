@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { ElementInfoModel } from './element-card/element-card';
+import { ElementInfoModel, FileElementTypes } from './element-card/element-card';
 import { catchError, concatMap, from, last, map, Observable, of, range } from 'rxjs';
 
 @Service()
@@ -14,6 +14,16 @@ export class ElementService {
     readonly GetElementInfo_Url = "/api/Element/GetElementInfo?elementId=";
 
     constructor() { }
+
+    getElementFileUrl(elmntInfo?: ElementInfoModel) {
+        if (!elmntInfo) {
+            return null;
+        }
+        if (FileElementTypes.includes(elmntInfo.type)) {
+            return `/api/Storage/GetElementFile?userId=${elmntInfo.ownerId}&elementId=${elmntInfo._id}&fileName=${elmntInfo.value}`;
+        }
+        return null;
+    }
 
     getElementInfo(elmntId: string) {
         const httpParams = new HttpParams().append('elementId', elmntId);
@@ -67,7 +77,7 @@ export class ElementService {
 
                 const formData = new FormData();
                 formData.append('chunkBlob', chunkBlob);
-                formData.append('elementId', newElementInfo.id);
+                formData.append('elementId', newElementInfo._id);
                 formData.append('fileName', newElementInfo.value);
                 formData.append('chunkIndex', chunkIndex.toString());
                 formData.append('totalChunks', totalChunks.toString());
@@ -90,7 +100,7 @@ export class ElementService {
     submitElementChanges(clientInfo: ElementInfoModel, serverInfo: ElementInfoModel) {
         const formData = new FormData();
 
-        formData.append("elementId", clientInfo.id);
+        formData.append("elementId", clientInfo._id);
 
         if (clientInfo.order !== serverInfo.order) {
             formData.append("order", clientInfo.order.toString());

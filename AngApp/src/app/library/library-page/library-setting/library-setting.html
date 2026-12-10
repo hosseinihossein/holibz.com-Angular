@@ -11,9 +11,8 @@
                 matTooltip="Delete the image" (click)="deleteImage()">
                 <mat-icon>delete</mat-icon>
             </button>
-            @if(libCardInfo.value()?.imageUrl){
-            <img [ngSrc]="libCardInfo.value()!.imageUrl!" priority width="100" height="100" alt="user image"
-                id="header-img">
+            @if(libImageUrl()){
+            <img [ngSrc]="libImageUrl()!" priority width="100" height="100" alt="user image" id="header-img">
             }
             @else {
             <mat-icon style="font-size: 100px;width: 100px;height: 100px;">shelves</mat-icon>

@@ -13,6 +13,7 @@ import { Router, RouterLink } from '@angular/router';
 import { DocumentService } from '../../document/document-service';
 import { DocumentMiniCard } from '../../document/document-mini-card/document-mini-card';
 import { CardTag } from '../../shared/components/card-tag/card-tag';
+import { UserProfileInfo } from '../../user-account/profile/profile';
 
 @Component({
   imports: [MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, CardTag,
@@ -35,6 +36,10 @@ export class ShelfCard {
     this.shelfService.GetShelfCardInfo_Url + this.shelfId()
   );
 
+  readonly shelfImageUrl = computed(() =>
+    this.shelfService.getShelfImage(this.shelfCardInfo.value())
+  );
+
   readonly isMine = computed(() =>
     this.identityService.isAuthenticated() && this.shelfCardInfo.value() &&
     this.shelfCardInfo.value()?.ownerId === this.identityService.myIdentityInfo.value()?.id
@@ -52,18 +57,18 @@ export class ShelfCard {
     this.otherOwnerUsername.value()?.username
   );
 
-  private readonly otherOwnerAvatarUrl = httpResource<{ avatarUrl: string }>(() => {
+  private readonly otherOwnerAvatarUrl = httpResource<UserProfileInfo>(() => {
     if (this.shelfCardInfo.value()) {
       return this.isMine() ? undefined :
-        this.profileService.GetAvatarUrl_Url + this.shelfCardInfo.value()?.ownerId
+        this.profileService.GetProfileInfo_Url + this.shelfCardInfo.value()?.ownerId
     }
     else return undefined;
   },
     { parse: (res: any) => res === null ? undefined : res }
   );
   readonly ownerAvatarUrl = computed(() => this.shelfCardInfo.value() && this.isMine() ?
-    this.profileService.myProfileInfo.value()?.avatarUrl :
-    this.otherOwnerAvatarUrl.value()?.avatarUrl
+    this.profileService.getAvatarUrl(this.profileService.myProfileInfo.value()) :
+    this.profileService.getAvatarUrl(this.otherOwnerAvatarUrl.value())
   );
 
   readonly docIds = httpResource<{ docIds: string[] }>(() =>
@@ -79,9 +84,12 @@ export class ShelfCard {
 }
 
 export interface ShelfCardInfo {
+  _id: string;
+  ownerId: string;
   title: string;
   description?: string | null;
-  imageUrl?: string | null;
-  ownerId: string;
+  hasImage?: boolean;
+  imageVersion?: number;
+  imageSize?: number;
   totalNumberOfDocs: number;
 }

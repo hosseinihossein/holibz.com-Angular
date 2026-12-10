@@ -36,8 +36,8 @@
 
         <mat-card-content>
             <h1>{{docCardInfo.value()?.title}}</h1>
-            @if(docCardInfo.value()?.imageUrl){
-            <img mat-card-image id="main-img" #mainImg [ngSrc]="docCardInfo.value()!.imageUrl!" width="600" height="400"
+            @if(docImageUrl()){
+            <img mat-card-image id="main-img" #mainImg [ngSrc]="docImageUrl()!" width="600" height="400"
                 alt="document image">
             }
             <p style="margin: 16px 0;">{{docCardInfo.value()?.description}}</p>

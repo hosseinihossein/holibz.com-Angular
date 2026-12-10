@@ -32,7 +32,7 @@
             Introduction
         </a>
         @for(heading of sortedHeadings(); track heading){
-        <a (click)="goToElement(heading.id)" [class.active]="activeIds().has(heading.id)"
+        <a (click)="goToElement(heading._id)" [class.active]="activeIds().has(heading._id)"
             [style.paddingLeft.px]="heading.type === 'h2' ? 12 : 4">{{heading.value}}</a>
         }
         <a (click)="goToElement('Reviews')" [style.paddingLeft.px]="4">
@@ -58,9 +58,9 @@
         @if(editMode()){
         <div cdkDropList #elementsList="cdkDropList" [cdkDropListData]="sortedElementInfoModels()"
             (cdkDropListDropped)="drop($event)" class="element-list" style="padding-bottom: 250px;">
-            @for(elmntInfo of sortedElementInfoModels(); track elmntInfo.id){
+            @for(elmntInfo of sortedElementInfoModels(); track elmntInfo._id){
             <div cdkDrag class="element-box">
-                <app-element-card [id]="elmntInfo.id" [elementInfoModel]="elmntInfo" [editMode]="editMode()"
+                <app-element-card [id]="elmntInfo._id" [elementInfoModel]="elmntInfo" [editMode]="editMode()"
                     (delete)="deleteElement(elmntInfo)" (edited)="editElement(elmntInfo)">
                 </app-element-card>
             </div>
@@ -69,8 +69,8 @@
         }
         @else {
         <div class="element-list">
-            @for(elmntInfo of sortedElementInfoModels(); track elmntInfo.id){
-            <app-element-card [id]="elmntInfo.id" [elementInfoModel]="elmntInfo" [editMode]="editMode()">
+            @for(elmntInfo of sortedElementInfoModels(); track elmntInfo._id){
+            <app-element-card [id]="elmntInfo._id" [elementInfoModel]="elmntInfo" [editMode]="editMode()">
             </app-element-card>
             }
         </div>

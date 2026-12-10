@@ -18,6 +18,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ConfirmOperation, ConfirmOperationDataModel, ConfirmOperationResultModel } from '../../shared/dialogs/confirm-operation/confirm-operation';
 import { ElementInfoModel } from '../../element/element-card/element-card';
 import { ElementService } from '../../element/element-service';
+import { UserProfileInfo } from '../../user-account/profile/profile';
 
 @Component({
   imports: [
@@ -46,6 +47,10 @@ export class DocumentPage {
       undefined
   );
 
+  readonly docImageUrl = computed(() =>
+    this.docService.getDocumentImage(this.docCardInfo.value())
+  );
+
   readonly isMine = computed(() =>
     this.identityService.isAuthenticated() && this.docCardInfo.value() &&
     this.docCardInfo.value()?.ownerId === this.identityService.myIdentityInfo.value()?.id
@@ -63,18 +68,18 @@ export class DocumentPage {
     this.otherOwnerUsername.value()?.username
   );
 
-  private readonly otherOwnerAvatarUrl = httpResource<{ avatarUrl: string }>(() => {
+  private readonly otherOwnerAvatarUrl = httpResource<UserProfileInfo>(() => {
     if (this.docCardInfo.value()) {
       return this.isMine() ? undefined :
-        this.profileService.GetAvatarUrl_Url + this.docCardInfo.value()?.ownerId
+        this.profileService.GetProfileInfo_Url + this.docCardInfo.value()?.ownerId
     }
     else return undefined;
   },
     { parse: (res: any) => res === null ? undefined : res }
   );
   readonly ownerAvatarUrl = computed(() => this.docCardInfo.value() && this.isMine() ?
-    this.profileService.myProfileInfo.value()?.avatarUrl :
-    this.otherOwnerAvatarUrl.value()?.avatarUrl
+    this.profileService.getAvatarUrl(this.profileService.myProfileInfo.value()) :
+    this.profileService.getAvatarUrl(this.otherOwnerAvatarUrl.value())
   );
 
   private readonly elementInfoModelsResource = httpResource<ElementInfoModel[]>(() => {

@@ -1,9 +1,10 @@
-import { Component, inject, input, output, OutputEmitterRef } from '@angular/core';
+import { Component, computed, inject, input, output, OutputEmitterRef } from '@angular/core';
 import { BaseElement, ElementInfoModel } from '../../element-card/element-card';
 import { MatDialog } from '@angular/material/dialog';
 import { NgOptimizedImage } from '@angular/common';
 import { EditInputText, EditInputTextDataModel, EditInputTextResultModel } from '../../../shared/dialogs/edit-input-text/edit-input-text';
 import { GetImage, GetImage_DataModel, GetImage_ResultModel } from '../../../shared/dialogs/get-image/get-image';
+import { ElementService } from '../../element-service';
 
 @Component({
   imports: [NgOptimizedImage],
@@ -16,10 +17,16 @@ export class ImgElement implements BaseElement {
   readonly edited: OutputEmitterRef<void> = output();
 
   readonly dialog = inject(MatDialog);
+  readonly elmntService = inject(ElementService);
 
   readonly editable: boolean = false;
 
+  readonly imageUrl = computed(() =>
+    this.elmntService.getElementFileUrl(this.elementInfo())
+  );
+
   constructor() { }
+
   edit(): void {
     this.dialog.open<EditInputText, EditInputTextDataModel, EditInputTextResultModel>(EditInputText, {
       data: {

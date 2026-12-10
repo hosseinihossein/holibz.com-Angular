@@ -40,12 +40,18 @@ export class Profile {
       undefined
   );
 
+  readonly avatarUrl = computed(() => this.profileService.getAvatarUrl(this.profileInfo.value()));
+
   constructor() { }
 
 }
 
 export interface UserProfileInfo {
-  avatarUrl?: string | null;
-  name?: string | null;
-  description?: string | null;
+  _id: string;
+  avatarUrl?: string;
+  name?: string;
+  description?: string;
+  hasImage?: boolean;
+  imageSize?: number;
+  imageVersion?: number;
 }

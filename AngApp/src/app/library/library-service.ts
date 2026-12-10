@@ -11,6 +11,16 @@ export class LibraryService {
 
     constructor() { }
 
+    getLibraryImage(libInfo?: { _id: string, ownerId: string, hasImage?: boolean, imageVersion?: number }) {
+        if (!libInfo) {
+            return null;
+        }
+        if (libInfo.hasImage) {
+            return `/api/Storage/GetLibraryImage?userId=${libInfo.ownerId}&libId=${libInfo._id}&v=${libInfo.imageVersion}`;
+        }
+        return null;
+    }
+
     submitNewLibrary(model: NewLibrary_ResultModel) {
         let formData = new FormData();
         formData.append("Title", model.title)

@@ -26,8 +26,12 @@ export class LibraryCard {
   libService = inject(LibraryService);
   identityService = inject(IdentityService);
 
-  libCardInfo = httpResource<LibraryCardModel>(() =>
+  readonly libCardInfo = httpResource<LibraryCardModel>(() =>
     this.libService.GetLibraryCardInfo_Url + this.libraryId()
+  );
+
+  readonly libImageUrl = computed(() =>
+    this.libService.getLibraryImage(this.libCardInfo.value())
   );
 
   readonly isMine = computed(() =>
@@ -46,12 +50,6 @@ export class LibraryCard {
     this.identityService.myIdentityInfo.value()?.userName :
     this.otherOwnerUsername.value()?.username
   );
-  /*ownerUsername = httpResource<{ username: string }>(() => {
-    const cardInfo = this.libCardInfo.value();
-    return cardInfo ?
-      this.identityService.GetUsername_Url + cardInfo.ownerId :
-      undefined
-  });*/
 
   constructor() { }
 
@@ -61,9 +59,11 @@ export class LibraryCard {
 }
 
 export interface LibraryCardModel {
-  id: string;
+  _id: string;
   ownerId: string;
   title: string;
-  description?: string | null;
-  imageUrl?: string | null;
+  description?: string;
+  hasImage?: boolean;
+  imageVersion?: number;
+  imageSize?: number;
 }

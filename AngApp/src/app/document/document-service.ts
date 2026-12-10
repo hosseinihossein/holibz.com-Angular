@@ -7,10 +7,20 @@ export class DocumentService {
     private readonly httpClient = inject(HttpClient);
 
     readonly GetDocIdsOfShelf_Url = "/api/Document/GetDocIdsOfShelf?shelfId=";
-    readonly GetDocMiniCardInfo_Url = "/api/Document/GetDocMiniCardInfo?docId="
+    //readonly GetDocMiniCardInfo_Url = "/api/Document/GetDocMiniCardInfo?docId="
     readonly GetDocCardInfo_Url = "/api/Document/GetDocCardInfo?docId="
 
     constructor() { }
+
+    getDocumentImage(docInfo?: { _id: string, ownerId: string, hasImage?: boolean, imageVersion?: number }) {
+        if (!docInfo) {
+            return null;
+        }
+        if (docInfo.hasImage) {
+            return `/api/Storage/GetDocumentImage?userId=${docInfo.ownerId}&docId=${docInfo._id}&v=${docInfo.imageVersion}`;
+        }
+        return null;
+    }
 
     submitNewDocument(model: { newDocumentModel: NewLibrary_ResultModel, parentShelfId: string }) {
         let formData = new FormData();

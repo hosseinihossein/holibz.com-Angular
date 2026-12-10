@@ -6,11 +6,10 @@
     </mat-card-header>
 
     <mat-card-content>
-        @if(docCardInfo.value()?.imageUrl){
-        <img mat-card-image #mainImg [ngSrc]="docCardInfo.value()?.imageUrl!" width="100" height="100"
-            alt="document image">
+        @if(docImageUrl()){
+        <img mat-card-image #mainImg [ngSrc]="docImageUrl()!" width="100" height="100" alt="document image">
         }
-        <p [class.display]="!docCardInfo.value()?.imageUrl">
+        <p [class.display]="!docImageUrl()">
             {{docCardInfo.value()?.description}}
         </p>
     </mat-card-content>
