@@ -16,7 +16,7 @@ import { TableElement } from '../element-types/table-element/table-element';
 import { VideoElement } from '../element-types/video-element/video-element';
 import { VoiceElement } from '../element-types/voice-element/voice-element';
 import { YoutubeElement } from '../element-types/youtube-element/youtube-element';
-import { ElementService } from '../element-service';
+import { Element_ChangesModel, ElementService } from '../element-service';
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { JsonPipe } from '@angular/common';
 
@@ -153,23 +153,42 @@ export class ElementInfoModel {
     }
   }
 
-  equals(other: ElementInfoModel): boolean {
+  getDifferencesOfOther(other: ElementInfoModel): { _id: string, value?: string, order?: number, title?: string } | null {
     // 1. Check if it's the exact same reference
-    if (this === other) return true;
+    if (this === other) return null;
 
     // 2. Check if 'other' is actually an instance of ElementInfoModel
-    if (!(other instanceof ElementInfoModel)) return false;
+    //if (!(other instanceof ElementInfoModel)) return false;
+    if (!(other instanceof ElementInfoModel)) throw ("!(other instanceof ElementInfoModel)");
 
     // 3. Compare primitive properties
-    if (this._id !== other._id ||
+    /*if (this._id !== other._id ||
       this.value !== other.value ||
       this.order !== other.order ||
       (this.title && other.title && this.title !== other.title)
     ) {
       return false;
+    }*/
+    if (this._id !== other._id) throw ("this._id !== other._id");
+
+    let result: Element_ChangesModel = {
+      _id: this._id,
+      value: other.value,
+      order: other.order,
+      title: other.title,
     }
 
-    return true;
+    if (this.value === other.value) {
+      delete (result.value);
+    }
+    if (this.order === other.order) {
+      delete (result.order);
+    }
+    if (this.title === other.title) {
+      delete (result.title);
+    }
+
+    return result;
   }
 }
 

@@ -103,19 +103,19 @@ export class ElementService {
         );
     }
 
-    submitElementChanges(clientInfo: ElementInfoModel, serverInfo: ElementInfoModel) {
+    submitElementChanges(changes: Element_ChangesModel) {
         const formData = new FormData();
 
-        formData.append("elementId", clientInfo._id);
+        formData.append("elementId", changes._id);
 
-        if (clientInfo.order !== serverInfo.order) {
-            formData.append("order", clientInfo.order.toString());
+        if (changes.order) {
+            formData.append("order", changes.order.toString());
         }
-        if (clientInfo.title !== serverInfo.title) {
-            formData.append("title", clientInfo.title ?? "");
+        if (changes.title) {
+            formData.append("title", changes.title);
         }
-        if (clientInfo.value !== serverInfo.value) {
-            formData.append("value", clientInfo.value);
+        if (changes.value) {
+            formData.append("value", changes.value);
         }
 
         return this.httpClient.post<ElementInfoModel>(
@@ -136,10 +136,9 @@ export class ElementService {
     }
 }
 
-interface NewElement_FormModel {
-    parentDocumentId: string;
-    type: string;
-    order: number;
-    title: string;
-    value: string;
+export interface Element_ChangesModel {
+    _id: string,
+    value?: string,
+    order?: number,
+    title?: string,
 }

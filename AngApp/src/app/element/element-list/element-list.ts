@@ -47,7 +47,7 @@ export class ElementList implements OnInit, AfterViewInit {
     return [];
   });
   readonly sortedElementInfoModels = linkedSignal<ElementInfoModel[]>(() =>
-    [...this.infoModels()].sort((a, b) => a.order - b.order)
+    (this.infoModels().map(e => new ElementInfoModel(e))).sort((a, b) => a.order - b.order)
   );
   readonly sortedHeadings = computed(() =>
     this.sortedElementInfoModels().filter(e => e.type === "h1" || e.type === "h2")
@@ -412,10 +412,11 @@ export class ElementList implements OnInit, AfterViewInit {
 
         return this.elementService.getElementInfo(clientInfo._id).pipe(
           concatMap(serverInfo => {
-            if (serverInfo.equals(clientInfo)) {
-              return of(clientInfo);
+            const changes = serverInfo.getDifferencesOfOther(clientInfo);
+            if (changes) {
+              return this.elementService.submitElementChanges(changes);
             }
-            return this.elementService.submitElementChanges(clientInfo, serverInfo);
+            return of(serverInfo);
           }),
           catchError(err => {
             console.error(`Failed to submit changes for element with ID ${clientInfo._id}:`, err);
