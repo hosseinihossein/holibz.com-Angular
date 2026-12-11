@@ -418,7 +418,7 @@ export class ElementList implements OnInit, AfterViewInit {
             return this.elementService.submitElementChanges(clientInfo, serverInfo);
           }),
           catchError(err => {
-            console.error(`Failed to submit new element with ID ${clientInfo._id}:`, err);
+            console.error(`Failed to submit changes for element with ID ${clientInfo._id}:`, err);
             return of(clientInfo);
           })
         );
@@ -454,7 +454,7 @@ export class ElementList implements OnInit, AfterViewInit {
       const failedIds = deleteResults.filter(r => !r.deleted).map(r => r.id);
       this.deletedElementIds.set(failedIds);
 
-      console.log("new elements after submitting: " + JSON.stringify(this.sortedElementInfoModels()));
+      console.log("elements after save: " + JSON.stringify(this.sortedElementInfoModels(), null, 2));
 
       this.saveNeeded.set(false);
     });

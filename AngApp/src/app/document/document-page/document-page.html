@@ -1,7 +1,9 @@
-<app-element-list [editMode]="editMode()" [infoModels]="elementInfoModels()" [(saveNeeded)]="saveNeeded"
-    id="Introduction">
-    <mat-card appearance="outlined">
+<app-element-list [editMode]="editMode()" [infoModels]="elementInfoModels()" [(saveNeeded)]="saveNeeded">
+    <mat-card appearance="outlined" id="Introduction">
         <app-card-tag iconName="menu_book" tagName="Document"></app-card-tag>
+        @if(waitSpinnerForDocIntro()){
+        <app-wait-spinner></app-wait-spinner>
+        }
         @if(isMine()){
         <button matIconButton [matMenuTriggerFor]="moreMenu" id="more-btn" matTooltip="More settings">
             <mat-icon>more_horiz</mat-icon>
@@ -68,4 +70,7 @@
             }
         </mat-card-actions>
     </mat-card>
+    @if(waitSpinnerForElements()){
+    <app-wait-spinner></app-wait-spinner>
+    }
 </app-element-list>

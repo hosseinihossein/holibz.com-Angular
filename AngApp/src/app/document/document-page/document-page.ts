@@ -19,12 +19,13 @@ import { ConfirmOperation, ConfirmOperationDataModel, ConfirmOperationResultMode
 import { ElementInfoModel } from '../../element/element-card/element-card';
 import { ElementService } from '../../element/element-service';
 import { UserProfileInfo } from '../../user-account/profile/profile';
+import { WaitSpinner } from '../../shared/components/wait-spinner/wait-spinner';
 
 @Component({
   imports: [
     MatCard, MatCardHeader, MatCardSubtitle, MatCardContent, MatCardActions,
     MatButton, MatIconButton, MatIcon, MatTooltip, NgOptimizedImage, RouterLink, CardTag,
-    MatMenu, MatMenuItem, MatMenuTrigger, ElementList
+    MatMenu, MatMenuItem, MatMenuTrigger, ElementList, WaitSpinner
   ],
   selector: 'app-document-page',
   styleUrl: './document-page.css',
@@ -96,18 +97,14 @@ export class DocumentPage {
 
   readonly elementList = viewChild.required<ElementList>(ElementList);
 
-  constructor() {
-    effect(() => {
-      if (this.elementInfoModelsResource.value()) {
-        console.log("elements from server: " + JSON.stringify(this.elementInfoModelsResource.value()));
-      }
-    });
-    effect(() => {
-      if (this.elementInfoModels()) {
-        console.log("elementInfoModels: " + JSON.stringify(this.elementInfoModels()));
-      }
-    });
-  }
+  readonly waitSpinnerForDocIntro = linkedSignal(() =>
+    this.docCardInfo.value() ? false : true
+  );
+  readonly waitSpinnerForElements = linkedSignal(() =>
+    this.elementInfoModelsResource.value() ? false : true
+  );
+
+  constructor() { }
 
   saveChanges() {
     this.elementList().saveChanges();

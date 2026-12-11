@@ -29,11 +29,13 @@ export class ElementService {
         const httpParams = new HttpParams().append('elementId', elmntId);
         return this.httpClient.get<ElementInfoModel>(
             "/api/Element/GetElementInfo", { params: httpParams }
+        ).pipe(
+            map((data) => new ElementInfoModel(data))
         );
     }
 
     submitNewElement(elmntInfo: ElementInfoModel) {
-        console.log("submitting new element: " + JSON.stringify(elmntInfo));
+        //console.log("submitting new element: " + JSON.stringify(elmntInfo));
         const formData = new FormData();
         formData.append("parentDocumentId", elmntInfo.parentDocumentId);
         formData.append("order", elmntInfo.order.toString());
