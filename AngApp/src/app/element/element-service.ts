@@ -38,15 +38,12 @@ export class ElementService {
         formData.append("order", elmntInfo.order.toString());
         formData.append("type", elmntInfo.type);
 
-        if (elmntInfo.file) {
-            formData.append("value", elmntInfo.file.name);
-        }
-
         if (elmntInfo.title) {
             formData.append("title", elmntInfo.title);
         }
 
         if (elmntInfo.file) {
+            formData.append("value", elmntInfo.file.name);
             return this.httpClient.post<ElementInfoModel>(
                 "/api/Element/SubmitNewElement", formData
             ).pipe(
@@ -60,6 +57,11 @@ export class ElementService {
 
             return this.httpClient.post<ElementInfoModel>(
                 "/api/Element/SubmitNewElement", formData
+            ).pipe(
+                map((res) => {
+                    res.fileUploadStatus = { completed: true };
+                    return res;
+                })
             );
         }
     }
