@@ -39,14 +39,14 @@ export class LibraryService {
         formData.append('imageFile', image);
         formData.append('libraryId', libId);
         return this.httpClient.post<{ success: boolean }>(
-            "/api/Library/SubmitImage", formData
+            "/api/Storage/SubmitLibraryImage", formData
         );
     }
 
     deleteImage(libId: string) {
         const httpParams = new HttpParams().append('libraryId', libId);
         return this.httpClient.delete<{ success: boolean }>(
-            "/api/Library/DeleteImage", { params: httpParams }
+            "/api/Storage/DeleteLibraryImage", { params: httpParams }
         );
     }
 

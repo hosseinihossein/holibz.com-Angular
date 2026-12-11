@@ -33,19 +33,19 @@ export class ProfileService {
     return null;
   }
 
-  getUserAvatarUrl(userId: string) {
+  /*getUserAvatarUrl(userId: string) {
     let httpParams = new HttpParams().set('userId', userId);
     return this.httpClient.get<{ avatarUrl: string }>(
       "/api/UserProfile/GetUserAvatarUrl",
       { params: httpParams }
     );
-  }
+  }*/
 
   saveUserAvatar(image: File) {
     const formData = new FormData();
     formData.append('userImageFile', image);
     return this.httpClient.post<{ success: boolean }>(
-      "/api/UserProfile/SubmitUserImage", formData
+      "/api/Storage/SubmitUserImage", formData
     ).pipe(
       tap({
         next: res => {
@@ -59,7 +59,7 @@ export class ProfileService {
 
   deleteUserAvatar() {
     return this.httpClient.delete<{ success: boolean }>(
-      "/api/UserProfile/DeleteUserImage"
+      "/api/Storage/DeleteUserImage"
     ).pipe(
       tap({
         next: res => {

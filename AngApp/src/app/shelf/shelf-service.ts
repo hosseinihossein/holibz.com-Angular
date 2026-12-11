@@ -40,14 +40,14 @@ export class ShelfService {
         formData.append('imageFile', image);
         formData.append('shelfId', shelfId);
         return this.httpClient.post<{ success: boolean }>(
-            "/api/Shelf/SubmitImage", formData
+            "/api/Storage/SubmitShelfImage", formData
         );
     }
 
     deleteImage(shelfId: string) {
         const httpParams = new HttpParams().append('shelfId', shelfId);
         return this.httpClient.delete<{ success: boolean }>(
-            "/api/Shelf/DeleteImage", { params: httpParams }
+            "/api/Storage/DeleteShelfImage", { params: httpParams }
         );
     }
 

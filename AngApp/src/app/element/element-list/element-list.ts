@@ -123,17 +123,17 @@ export class ElementList implements OnInit, AfterViewInit {
 
   drop(event: CdkDragDrop<ElementInfoModel[], ElementInfoModel[], ElementInfoModel>) {
     const updatedList = [...event.container.data];
-    console.log("dropped: " + JSON.stringify(event.item.data));
+    //console.log("dropped: " + JSON.stringify(event.item.data));
     if (event.previousContainer === event.container) {
       moveItemInArray(updatedList, event.previousIndex, event.currentIndex);
     }
     else {
       //copyArrayItem(event.previousContainer.data, updatedList, event.previousIndex, event.currentIndex);
-      console.log("current index: " + event.currentIndex);
+      //console.log("current index: " + event.currentIndex);
       updatedList.splice(event.currentIndex, 0, event.item.data);
     }
 
-    console.log("updatedList in drop: " + JSON.stringify(updatedList));
+    //console.log("updatedList in drop: " + JSON.stringify(updatedList));
     // 2. Push the new array reference into your writable signal
     this.sortedElementInfoModels.set(
       updatedList.map((value, index) => {
@@ -141,16 +141,16 @@ export class ElementList implements OnInit, AfterViewInit {
           const cloned = new ElementInfoModel(value);
           cloned.order = index;
           cloned._id = `${cloned._id}_${Date.now()}`;
-          console.log("new added: " + JSON.stringify(cloned));
+          //console.log("new added: " + JSON.stringify(cloned));
           return cloned;
         }
         value.order = index;
-        console.log("new changed: " + JSON.stringify(value));
+        //console.log("new changed: " + JSON.stringify(value));
         return value;
       })
     );
 
-    console.log("new list after drop: " + JSON.stringify(this.sortedElementInfoModels()));
+    //console.log("new list after drop: " + JSON.stringify(this.sortedElementInfoModels()));
 
     this.saveNeeded.set(true);
   }

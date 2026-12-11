@@ -85,8 +85,9 @@ export class ElementService {
                 return this.httpClient.post<{
                     completed: boolean,
                     chunkIndex?: number,
+                    size?: number,
                 }>(
-                    "/api/Elements/SubmitFile", formData
+                    "/api/Storage/SubmitElementFile", formData
                 ).pipe(
                     map((res) => {
                         newElementInfo.fileUploadStatus = { ...res, totalChunks: totalChunks };
