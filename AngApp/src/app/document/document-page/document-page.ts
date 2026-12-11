@@ -82,11 +82,11 @@ export class DocumentPage {
     this.profileService.getAvatarUrl(this.otherOwnerAvatarUrl.value())
   );
 
-  private readonly elementInfoModelsResource = httpResource<ElementInfoModel[]>(() => {
+  private readonly elementInfoModelsResource = httpResource<ElementInfoModel[]>(() =>
     this.docId() ?
       this.elementService.GetElementInfoModelsOfDoc_Url + this.docId() :
       undefined
-  });
+  );
   readonly elementInfoModels = linkedSignal<ElementInfoModel[]>(() =>
     this.elementInfoModelsResource.value() ?? []
   );
