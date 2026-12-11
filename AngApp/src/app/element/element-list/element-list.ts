@@ -453,6 +453,10 @@ export class ElementList implements OnInit, AfterViewInit {
       // Only remove IDs from deletedElementIds that actually succeeded on the server
       const failedIds = deleteResults.filter(r => !r.deleted).map(r => r.id);
       this.deletedElementIds.set(failedIds);
+
+      console.log("new elements after submitting: " + JSON.stringify(this.sortedElementInfoModels()));
+
+      this.saveNeeded.set(false);
     });
 
   }

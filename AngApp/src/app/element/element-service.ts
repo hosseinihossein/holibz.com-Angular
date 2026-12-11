@@ -33,6 +33,7 @@ export class ElementService {
     }
 
     submitNewElement(elmntInfo: ElementInfoModel) {
+        console.log("submitting new element: " + JSON.stringify(elmntInfo));
         const formData = new FormData();
         formData.append("parentDocumentId", elmntInfo.parentDocumentId);
         formData.append("order", elmntInfo.order.toString());

@@ -96,7 +96,13 @@ export class DocumentPage {
 
   readonly elementList = viewChild.required<ElementList>(ElementList);
 
-  constructor() { }
+  constructor() {
+    effect(() => {
+      if (this.elementInfoModelsResource.value()) {
+        console.log("elements from server: " + JSON.stringify(this.elementInfoModelsResource.value()));
+      }
+    });
+  }
 
   saveChanges() {
     this.elementList().saveChanges();
