@@ -131,6 +131,7 @@ export class ElementList implements OnInit, AfterViewInit {
       copyArrayItem(event.previousContainer.data, updatedList, event.previousIndex, event.currentIndex);
     }
 
+    console.log("updatedList in drop: " + JSON.stringify(updatedList));
     // 2. Push the new array reference into your writable signal
     this.sortedElementInfoModels.set(
       updatedList.map((value, index) => {
@@ -142,6 +143,7 @@ export class ElementList implements OnInit, AfterViewInit {
           return cloned;
         }
         value.order = index;
+        console.log("new changed: " + JSON.stringify(value));
         return value;
       })
     );
