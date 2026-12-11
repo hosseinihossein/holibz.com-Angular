@@ -88,7 +88,7 @@ export class DocumentPage {
       undefined
   });
   readonly elementInfoModels = linkedSignal<ElementInfoModel[]>(() =>
-    this.elementInfoModelsResource.value() ? this.elementInfoModelsResource.value()! : []
+    this.elementInfoModelsResource.value() ?? []
   );
 
   readonly editMode = signal(false);
@@ -100,6 +100,11 @@ export class DocumentPage {
     effect(() => {
       if (this.elementInfoModelsResource.value()) {
         console.log("elements from server: " + JSON.stringify(this.elementInfoModelsResource.value()));
+      }
+    });
+    effect(() => {
+      if (this.elementInfoModels()) {
+        console.log("elementInfoModels: " + JSON.stringify(this.elementInfoModels()));
       }
     });
   }
