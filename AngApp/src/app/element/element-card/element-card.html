@@ -1,6 +1,9 @@
 <mat-card appearance="outlined" [class.showBorder]="editMode()||moreMenuOpened()">
     <mat-card-header [style.paddingTop.px]="editMode() ? 16 : 0" [style.paddingBottom.px]="editMode() ? 16 : 0">
-        @if(elementInfoModel().fileUploadStatus){
+        @if(editMode() && elementInfoModel().fileUploadStatus){
+        @if(elementInfoModel().fileUploadStatus?.completed){
+        <mat-icon style="color: var(--mat-sys-primary);">cloud_done</mat-icon>
+        }
         <span>{{elementInfoModel().fileUploadStatus | json}}</span>
         }
         @if(editMode()){
@@ -85,16 +88,18 @@
         }
         }
     </mat-card-content>
+    @if(editMode()){
     <mat-card-actions align="end">
         <button matButton="" (click)="this.childElement()?.edit()">
             <mat-icon>edit</mat-icon>
             Edit
         </button>
-        @if(editMode() && fileEditable()){
+        @if(fileEditable()){
         <button matButton="" (click)="this.childElement()?.editFile();">
             <mat-icon>edit</mat-icon>
             Edit File
         </button>
         }
     </mat-card-actions>
+    }
 </mat-card>

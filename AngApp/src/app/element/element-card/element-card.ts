@@ -164,7 +164,7 @@ export class ElementInfoModel {
     if (this._id !== other._id ||
       this.value !== other.value ||
       this.order !== other.order ||
-      this.title !== other.title
+      (this.title && other.title && this.title !== other.title)
     ) {
       return false;
     }

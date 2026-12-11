@@ -120,6 +120,11 @@ export class ElementService {
 
         return this.httpClient.post<ElementInfoModel>(
             "/api/Element/SubmitChanges", formData
+        ).pipe(
+            map((res) => {
+                res.fileUploadStatus = { completed: true };
+                return res;
+            })
         );
     }
 
