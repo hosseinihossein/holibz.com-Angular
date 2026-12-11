@@ -128,7 +128,9 @@ export class ElementList implements OnInit, AfterViewInit {
       moveItemInArray(updatedList, event.previousIndex, event.currentIndex);
     }
     else {
-      copyArrayItem(event.previousContainer.data, updatedList, event.previousIndex, event.currentIndex);
+      //copyArrayItem(event.previousContainer.data, updatedList, event.previousIndex, event.currentIndex);
+      console.log("current index: " + event.currentIndex);
+      updatedList.splice(event.currentIndex, 0, event.item.data);
     }
 
     console.log("updatedList in drop: " + JSON.stringify(updatedList));
