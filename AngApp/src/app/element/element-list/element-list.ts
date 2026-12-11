@@ -58,7 +58,7 @@ export class ElementList implements OnInit, AfterViewInit {
   readonly rightPanelOpen = signal(true);
   readonly deletedElementIds = signal<string[]>([]);
 
-  readonly elementsList = viewChild("elementsList", { read: CdkDropList });
+  readonly elementsList = viewChild("elementsListBox", { read: CdkDropList<ElementInfoModel[]> });
 
   constructor() {
     // afterRenderEffect only runs in the browser after the DOM is ready (SSR-safe)
@@ -121,8 +121,9 @@ export class ElementList implements OnInit, AfterViewInit {
     }
   }
 
-  drop(event: CdkDragDrop<ElementInfoModel[]>) {
+  drop(event: CdkDragDrop<ElementInfoModel[], ElementInfoModel[], ElementInfoModel>) {
     const updatedList = [...event.container.data];
+    console.log("dropped: " + JSON.stringify(event.item.data));
     if (event.previousContainer === event.container) {
       moveItemInArray(updatedList, event.previousIndex, event.currentIndex);
     }
@@ -133,16 +134,19 @@ export class ElementList implements OnInit, AfterViewInit {
     // 2. Push the new array reference into your writable signal
     this.sortedElementInfoModels.set(
       updatedList.map((value, index) => {
-        if (value._id.startsWith("template-") && value._id.indexOf("_") < 0) {
+        if (value._id.startsWith("template-") && !value._id.includes("_")) {
           const cloned = new ElementInfoModel(value);
           cloned.order = index;
           cloned._id = `${cloned._id}_${Date.now()}`;
+          console.log("new added: " + JSON.stringify(cloned));
           return cloned;
         }
         value.order = index;
         return value;
       })
     );
+
+    console.log("new list after drop: " + JSON.stringify(this.sortedElementInfoModels()));
 
     this.saveNeeded.set(true);
   }

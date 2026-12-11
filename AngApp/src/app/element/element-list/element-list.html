@@ -56,7 +56,7 @@
         <ng-content />
 
         @if(editMode()){
-        <div cdkDropList #elementsList="cdkDropList" [cdkDropListData]="sortedElementInfoModels()"
+        <div cdkDropList #elementsListBox="cdkDropList" [cdkDropListData]="sortedElementInfoModels()"
             (cdkDropListDropped)="drop($event)" class="element-list" style="padding-bottom: 250px;">
             @for(elmntInfo of sortedElementInfoModels(); track elmntInfo._id){
             <div cdkDrag class="element-box">

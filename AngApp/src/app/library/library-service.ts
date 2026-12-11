@@ -12,7 +12,6 @@ export class LibraryService {
     constructor() { }
 
     getLibraryImage(libInfo?: { _id: string, ownerId: string, hasImage?: boolean, imageVersion?: number }) {
-        console.log("libInfo in getLibraryImage: " + JSON.stringify(libInfo));
         if (!libInfo) {
             return null;
         }

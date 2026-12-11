@@ -20,7 +20,7 @@ import { IdentityService } from '../../identity/identity-service';
 export class LibraryList {
   readonly libIds = input.required<string[]>();
   readonly isMine = input(false);
-  readonly reload = output<any>();
+  readonly reload = output();
 
   dialog = inject(MatDialog);
   libService = inject(LibraryService);
@@ -47,7 +47,7 @@ export class LibraryList {
           this.libService.submitNewLibrary(result).subscribe({
             next: res => {
               if (res && res.success) {
-                this.reload.emit(undefined);
+                this.reload.emit();
                 this.displayWaitSpinner.set(false);
               }
             },
