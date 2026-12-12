@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { ElementInfoModel, FileElementTypes } from './element-card/element-card';
-import { catchError, concatMap, from, last, map, Observable, of, range } from 'rxjs';
+import { catchError, concatMap, from, last, map, Observable, of, range, tap } from 'rxjs';
 
 @Service()
 export class ElementService {
@@ -65,13 +65,13 @@ export class ElementService {
         else {
             formData.append('value', elmntInfo.value);
 
-            return this.httpClient.post(
+            return this.httpClient.post<{ _id: string }>(
                 "/api/Element/SubmitNewElement", formData
             ).pipe(
-                map(() => {
-                    elmntInfo.status = { completed: true };
+                map(res => {
+                    elmntInfo._id = res._id;// valid id
                     return elmntInfo;
-                })
+                }),
             );
         }
     }
@@ -126,13 +126,8 @@ export class ElementService {
             formData.append("value", changes.value);
         }
 
-        return this.httpClient.post<ElementInfoModel>(
+        return this.httpClient.post(
             "/api/Element/SubmitChanges", formData
-        ).pipe(
-            map((res) => {
-                res.status = { completed: true };
-                return res;
-            })
         );
     }
 

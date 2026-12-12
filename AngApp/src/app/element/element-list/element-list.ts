@@ -417,7 +417,12 @@ export class ElementList implements OnInit, AfterViewInit {
           concatMap(serverInfo => {
             const changes = serverInfo.getDifferencesOfOther(clientInfo);
             if (changes) {
-              return this.elementService.submitElementChanges(changes);
+              return this.elementService.submitElementChanges(changes).pipe(
+                map(() => {
+                  clientInfo.status = { completed: true };
+                  return clientInfo;
+                })
+              );
             }
             serverInfo.status = { completed: true };
             return of(serverInfo);
