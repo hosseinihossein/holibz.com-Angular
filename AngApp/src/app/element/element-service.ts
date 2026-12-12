@@ -47,9 +47,16 @@ export class ElementService {
 
         if (elmntInfo.file) {
             formData.append("value", elmntInfo.file.name);
-            return this.httpClient.post<ElementInfoModel>(
+            return this.httpClient.post<{ _id: string, value?: string }>(
                 "/api/Element/SubmitNewElement", formData
             ).pipe(
+                map(res => {
+                    elmntInfo._id = res._id;// valid id
+                    if (res.value) {
+                        elmntInfo.value = res.value;// valid file name if type is file
+                    }
+                    return elmntInfo;
+                }),
                 concatMap(newElementInfo => {
                     return this.submitFile(newElementInfo, elmntInfo.file!);
                 }),
@@ -58,12 +65,12 @@ export class ElementService {
         else {
             formData.append('value', elmntInfo.value);
 
-            return this.httpClient.post<ElementInfoModel>(
+            return this.httpClient.post(
                 "/api/Element/SubmitNewElement", formData
             ).pipe(
-                map((res) => {
-                    res.fileUploadStatus = { completed: true };
-                    return res;
+                map(() => {
+                    elmntInfo.status = { completed: true };
+                    return elmntInfo;
                 })
             );
         }
@@ -95,8 +102,9 @@ export class ElementService {
                     "/api/Storage/SubmitElementFile", formData
                 ).pipe(
                     map((res) => {
-                        newElementInfo.fileUploadStatus = { ...res, totalChunks: totalChunks };
-                        return new ElementInfoModel(newElementInfo);
+                        newElementInfo.status = { ...res, totalChunks: totalChunks };
+                        //return new ElementInfoModel(newElementInfo);
+                        return newElementInfo;
                     }),
                 );
             })
@@ -122,7 +130,7 @@ export class ElementService {
             "/api/Element/SubmitChanges", formData
         ).pipe(
             map((res) => {
-                res.fileUploadStatus = { completed: true };
+                res.status = { completed: true };
                 return res;
             })
         );

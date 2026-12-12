@@ -379,7 +379,7 @@ export class ElementList implements OnInit, AfterViewInit {
         if (!elmntInfo._id.startsWith("template-")) {
           this.deletedElementIds().push(elmntInfo._id);
           this.saveNeeded.set(true);
-          console.log("An element set to be deleted. id: " + elmntInfo._id);
+          //console.log("An element set to be deleted. id: " + elmntInfo._id);
         }
       }
     });
@@ -397,13 +397,16 @@ export class ElementList implements OnInit, AfterViewInit {
   }
 
   saveChanges() {
-    // 1. upload new elements or new changes
     const elementInfoModels = this.sortedElementInfoModels();
+    let completelySaved = true;
+
+    // 1. upload new elements or new changes
     const saveElements$ = from(elementInfoModels).pipe(
       concatMap(clientInfo => {
         if (clientInfo._id.startsWith("template-")) {
           return this.elementService.submitNewElement(clientInfo).pipe(
             catchError(err => {
+              completelySaved = false;
               console.error(`Failed to submit new element with ID ${clientInfo._id}:`, err);
               return of(clientInfo);// Keep original in list if save failed
             })
@@ -416,9 +419,11 @@ export class ElementList implements OnInit, AfterViewInit {
             if (changes) {
               return this.elementService.submitElementChanges(changes);
             }
+            serverInfo.status = { completed: true };
             return of(serverInfo);
           }),
           catchError(err => {
+            completelySaved = false;
             console.error(`Failed to submit changes for element with ID ${clientInfo._id}:`, err);
             return of(clientInfo);
           })
@@ -433,6 +438,7 @@ export class ElementList implements OnInit, AfterViewInit {
       concatMap(id => this.elementService.deleteElement(id).pipe(
         map(() => ({ id, deleted: true })),
         catchError(err => {
+          completelySaved = false;
           console.error(`Failed to delete ID ${id}:`, err);
           return of({ id, deleted: false });
         })
@@ -457,7 +463,9 @@ export class ElementList implements OnInit, AfterViewInit {
 
       console.log("elements after save: " + JSON.stringify(this.sortedElementInfoModels(), null, 2));
 
-      this.saveNeeded.set(false);
+      if (completelySaved) {
+        this.saveNeeded.set(false);
+      }
     });
 
   }
