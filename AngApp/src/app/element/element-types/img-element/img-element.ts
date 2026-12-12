@@ -41,7 +41,7 @@ export class ImgElement implements BaseElement {
       }
     });
   }
-  editFile(): void {
+  chooseFile(): void {
     this.dialog.open<GetImage, GetImage_DataModel, GetImage_ResultModel>(GetImage, {
       /*data: {
         

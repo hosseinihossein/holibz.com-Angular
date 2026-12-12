@@ -25,7 +25,7 @@ export class CodeElement implements BaseElement {
   codePreElement = viewChild<ElementRef<HTMLPreElement>>("codePre");
 
   constructor() { }
-  editFile(): void {
+  chooseFile(): void {
     throw new Error('Method not implemented.');
   }
 

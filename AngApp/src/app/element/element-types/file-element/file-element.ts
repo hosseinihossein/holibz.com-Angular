@@ -32,7 +32,7 @@ export class FileElement implements BaseElement {
       }
     });
   }
-  editFile(): void {
+  chooseFile(): void {
     this.dialog.open<GetFile, GetFile_DataModel, GetFile_ResultModel>(GetFile, {
       /*data: {
         

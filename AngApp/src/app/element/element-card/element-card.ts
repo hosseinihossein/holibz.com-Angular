@@ -179,15 +179,21 @@ export class ElementInfoModel {
     }
 
     if (this.value === other.value) {
-      delete (result.value);
+      delete result.value;
     }
     if (this.order === other.order) {
-      delete (result.order);
+      delete result.order;
     }
     if (this.title === other.title) {
-      delete (result.title);
+      delete result.title;
     }
 
+    if (!('order' in result) &&
+      !('title' in result) &&
+      !('value' in result)
+    ) {
+      return null;
+    }
     return result;
   }
 }
@@ -196,5 +202,5 @@ export interface BaseElement {
   elementInfo: InputSignal<ElementInfoModel>;
   edited: OutputEmitterRef<void>;
   edit(): void;
-  editFile(): void;
+  chooseFile(): void;
 }

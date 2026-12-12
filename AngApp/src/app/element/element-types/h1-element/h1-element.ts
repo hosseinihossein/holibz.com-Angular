@@ -17,7 +17,7 @@ export class H1Element implements BaseElement {
   readonly dialog = inject(MatDialog);
 
   constructor() { }
-  editFile(): void {
+  chooseFile(): void {
     throw new Error('Method not implemented.');
   }
 
