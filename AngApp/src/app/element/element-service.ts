@@ -20,6 +20,9 @@ export class ElementService {
             return null;
         }
         if (FileElementTypes.includes(elmntInfo.type)) {
+            if (elmntInfo._id.startsWith("template-")) {
+                return elmntInfo.value;
+            }
             return `/api/Storage/GetElementFile?userId=${elmntInfo.ownerId}&elementId=${elmntInfo._id}&fileName=${elmntInfo.value}`;
         }
         return null;
