@@ -35,7 +35,7 @@ export class GetFile {
   onSelectFile(event: Event) {
     const input = event.target as HTMLInputElement;
     if (input.files && /*input.files.length > 0 &&*/ input.files[0]) {
-      if (this.data.fileSize && (input.files[0].size > this.data.fileSize)) {
+      if (this.data?.fileSize && (input.files[0].size > this.data.fileSize)) {
         this.fileSizeError.set(
           `Size of the choosen file cannot be more than ${this.data.fileSize / 1024} KB!`
         );

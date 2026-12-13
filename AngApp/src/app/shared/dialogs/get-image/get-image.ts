@@ -36,7 +36,7 @@ export class GetImage {
   onSelectImage(event: Event) {
     const input = event.target as HTMLInputElement;
     if (input.files && /*input.files.length > 0 &&*/ input.files[0]) {
-      if (this.data.imageSize && (input.files[0].size > this.data.imageSize)) {
+      if (this.data?.imageSize && (input.files[0].size > this.data.imageSize)) {
         if (this.canvas()) {
           const reader = new FileReader(); // Create a FileReader instance
 
