@@ -30,7 +30,7 @@ export class ImgElement implements BaseElement {
   edit(): void {
     this.dialog.open<EditInputText, EditInputTextDataModel, EditInputTextResultModel>(EditInputText, {
       data: {
-        label: "File Title",
+        label: "Image Title",
         maxLength: 60,
         value: this.elementInfo().value,
       }

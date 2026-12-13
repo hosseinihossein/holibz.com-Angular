@@ -20,6 +20,14 @@ export class ElementService {
             return null;
         }
         if (elmntInfo._id.startsWith("template-")) {
+            if (elmntInfo.type === "img" && elmntInfo.file) {
+                const reader = new FileReader(); // Create a FileReader instance
+                // Load the image as a Data URL
+                reader.onload = (e) => {
+                    elmntInfo.value = (e.target!.result as string);
+                };
+                reader.readAsDataURL(elmntInfo.file); // Read the file as a Data URL
+            }
             return elmntInfo.value;
         }
         if (FileElementTypes.includes(elmntInfo.type)) {

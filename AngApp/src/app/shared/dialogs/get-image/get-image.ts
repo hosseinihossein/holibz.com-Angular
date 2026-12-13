@@ -86,12 +86,10 @@ export class GetImage {
         this.selectedFile.set(input.files[0]);
 
         const reader = new FileReader(); // Create a FileReader instance
-
         // Load the image as a Data URL
         reader.onload = (e) => {
           this.previewImgSrc.set(e.target!.result as string);// ?? this.data.value);
         };
-
         reader.readAsDataURL(input.files[0]); // Read the file as a Data URL
       }
     }
