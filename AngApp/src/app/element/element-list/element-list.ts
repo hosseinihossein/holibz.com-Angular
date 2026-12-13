@@ -496,7 +496,7 @@ export class ElementList implements OnInit, AfterViewInit {
     const saveElements$ = from(this.elementCards()).pipe(
       concatMap(elmnt => {
         return elmnt.save().pipe(
-          delay(2000),
+          delay(1000),
           tap(res => {
             if (!res) {
               completelySaved = false;
@@ -504,55 +504,34 @@ export class ElementList implements OnInit, AfterViewInit {
           })
         );
       }),
-      //toArray() // Collects all updated/preserved models into a new array
     );
 
     // 2. delete the specified elements
     const deletedElementIds = this.deletedElementIds();
     const deleteElements$ = from(deletedElementIds).pipe(
       concatMap(id => this.elementService.deleteElement(id).pipe(
-        //map(() => ({ id, deleted: true })),
         tap(() => {
-          // ✅ APPLY DELETION IMMEDIATELY AFTER THIS DELETE SUCCEEDS
+          // APPLY DELETION IMMEDIATELY AFTER THIS DELETE SUCCEEDS
           this.deletedElementIds.update(ids => ids.filter(deletedId => deletedId !== id));
         }),
         catchError(err => {
           completelySaved = false;
           console.error(`Failed to delete ID ${id}:`, err);
-          return of(null);//of({ id, deleted: false });
+          return of(null);
         })
       )),
-      //toArray() // Optional: collects all individual responses into a single array at the end
     );
 
     // 3. Run saves first, THEN deletions, THEN update signals
     concat(saveElements$, deleteElements$).pipe(
       finalize(() => {
-        // ✅ Runs once after BOTH saveElements$ and deleteElements$ completely finish
+        // Runs once after BOTH saveElements$ and deleteElements$ completely finish
         console.log("elements after save: " + JSON.stringify(this.sortedElementInfoModels(), null, 2));
         if (completelySaved) {
           this.saveNeeded.set(false);
         }
       })
     ).subscribe();
-    /*saveElements$.pipe(
-      concatMap(() =>
-        deleteElements$.pipe(
-          map(deleteResults => ({ deleteResults }))
-        )
-      )
-    ).subscribe(({ deleteResults }) => {
-
-      // Only remove IDs from deletedElementIds that actually succeeded on the server
-      const failedIds = deleteResults.filter(r => !r.deleted).map(r => r.id);
-      this.deletedElementIds.set(failedIds);
-
-      console.log("elements after save: " + JSON.stringify(this.sortedElementInfoModels(), null, 2));
-
-      if (completelySaved) {
-        this.saveNeeded.set(false);
-      }
-    });*/
 
   }
 

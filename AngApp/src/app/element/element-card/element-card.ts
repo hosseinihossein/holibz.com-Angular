@@ -44,7 +44,7 @@ export class ElementCard {
   readonly isIdUpdated = computed(() => this.elementInfo()._id.indexOf("_") >= 0 ? true : false);
 
   readonly moreMenuOpened = signal(false);
-  //readonly status = linkedSignal(() => this.elementInfo().status);
+  readonly status = linkedSignal(() => this.elementInfo().status);
 
   readonly childElement = viewChild<BaseElement>("childElement");
   readonly fileEditable = computed(() => {
@@ -62,12 +62,12 @@ export class ElementCard {
       console.log("Submitting new element: " + JSON.stringify(this.elementInfo(), null, 2));
       return this.elementService.submitNewElement(this.elementInfo()).pipe(
         map(() => {
-          //this.status.set(this.elementInfo().status);
+          this.status.set(this.elementInfo().status);
           console.log("Element submitted successfully!");
           return true;
         }),
         catchError(err => {
-          //this.status.set(this.elementInfo().status);
+          this.status.set(this.elementInfo().status);
           console.error(`Failed to submit new element with ID ${this.elementInfo()._id}:`, err);
           return of(false);// Keep original in list if save failed
         })
@@ -82,20 +82,20 @@ export class ElementCard {
           return this.elementService.submitElementChanges(changes).pipe(
             map(() => {
               this.elementInfo().status = { completed: true };
-              //this.status.set(this.elementInfo().status);
+              this.status.set(this.elementInfo().status);
               console.log("Element changed successfully!");
               return true;
             })
           );
         }
         this.elementInfo().status = { completed: true };
-        //this.status.set(this.elementInfo().status);
+        this.status.set(this.elementInfo().status);
         console.log("Element remained intact.");
         return of(true);
       }),
       catchError(err => {
         this.elementInfo().status = { completed: false };
-        //this.status.set(this.elementInfo().status);
+        this.status.set(this.elementInfo().status);
         console.error(`Failed to submit changes for element with ID ${this.elementInfo()._id}:`, err);
         return of(false);
       })
