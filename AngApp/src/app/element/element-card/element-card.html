@@ -1,10 +1,10 @@
 <mat-card appearance="outlined" [class.showBorder]="editMode()||moreMenuOpened()">
     <mat-card-header [style.paddingTop.px]="editMode() ? 16 : 0" [style.paddingBottom.px]="editMode() ? 16 : 0">
-        @if(editMode() && status()){
-        @if(!saveNeeded() && status()?.completed){
+        @if(editMode() && elementInfo().status){
+        @if(elementInfo().status?.completed){
         <mat-icon style="color: var(--mat-sys-primary);">cloud_done</mat-icon>
         }
-        <span>{{status() | json}}</span>
+        <span>{{elementInfo().status | json}}</span>
         }
         @if(editMode()){
         <button matIconButton class="dragBtn" cdkDragHandle>
