@@ -1,8 +1,17 @@
 <mat-card appearance="outlined" [class.showBorder]="editMode()||moreMenuOpened()">
     <mat-card-header [style.paddingTop.px]="editMode() ? 16 : 0" [style.paddingBottom.px]="editMode() ? 16 : 0">
-        @if(editMode() && status()){
-        @if(status()?.completed){
+        @if(status()){
+        @if(status() === 'saved'){
         <mat-icon style="color: var(--mat-sys-primary);">cloud_done</mat-icon>
+        }
+        @if(status() === 'waiting'){
+        <!--mat-icon style="color: var(--mat-sys-primary);">cloud_done</mat-icon-->
+        }
+        @if(status() === 'saving'){
+        <!--mat-icon style="color: var(--mat-sys-primary);">cloud_done</mat-icon-->
+        }
+        @if(status() === 'failed'){
+        <mat-icon style="color: var(--mat-sys-error);">sync_problem</mat-icon>
         }
         <span>{{status() | json}}</span>
         }

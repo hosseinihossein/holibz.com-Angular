@@ -107,7 +107,7 @@ export class DocumentPage {
   constructor() { }
 
   saveChanges() {
-    this.elementList().saveChanges1();
+    this.elementList().saveChanges();
   }
   cancelChanges() {
     this.dialog.open<ConfirmOperation, ConfirmOperationDataModel, ConfirmOperationResultModel>(

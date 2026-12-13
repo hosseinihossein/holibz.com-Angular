@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, inject, input, InputSignal, linkedSignal, output, OutputEmitterRef, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, input, InputSignal, linkedSignal, model, output, OutputEmitterRef, signal, viewChild } from '@angular/core';
 import { MatIconButton, MatButton } from '@angular/material/button';
 import { MatCard, MatCardActions, MatCardContent, MatCardHeader } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
@@ -34,6 +34,7 @@ export class ElementCard {
   readonly elementInfo = input.required<ElementInfoModel>();
   readonly editMode = input<boolean>(false);
   readonly saveNeeded = input<boolean>(false);
+  readonly status = model<'waiting' | 'saving' | 'saved' | 'failed' | null>(null);
   readonly delete = output();
   readonly edited = output();
 
@@ -44,7 +45,7 @@ export class ElementCard {
   readonly isIdUpdated = computed(() => this.elementInfo()._id.indexOf("_") >= 0 ? true : false);
 
   readonly moreMenuOpened = signal(false);
-  readonly status = linkedSignal(() => this.elementInfo().status);
+  readonly progress = signal(0);
 
   readonly childElement = viewChild<BaseElement>("childElement");
   readonly fileEditable = computed(() => {
@@ -58,23 +59,31 @@ export class ElementCard {
   constructor() { }
 
   save(): Observable<boolean> {
+    this.status.set('saving');
     if (this.elementInfo()._id.startsWith("template-")) {
-      console.log("Submitting new element: " + JSON.stringify(this.elementInfo(), null, 2));
+      //console.log("Submitting new element: " + JSON.stringify(this.elementInfo(), null, 2));
       return this.elementService.submitNewElement(this.elementInfo()).pipe(
         map(() => {
-          this.status.set(this.elementInfo().status);
-          console.log("Element submitted successfully!");
+          if (this.elementInfo().status?.completed) {
+            this.status.set('saved');
+          }
+          else if (this.elementInfo().status &&
+            this.elementInfo().status?.chunkIndex &&
+            this.elementInfo().status?.totalChunks) {
+            this.progress.set(Math.ceil(((this.elementInfo().status!.chunkIndex! + 1) / this.elementInfo().status!.totalChunks!) * 100));
+          }
+          //console.log("Element submitted successfully!");
           return true;
         }),
         catchError(err => {
-          this.status.set(this.elementInfo().status);
+          this.status.set('failed');
           console.error(`Failed to submit new element with ID ${this.elementInfo()._id}:`, err);
           return of(false);// Keep original in list if save failed
         })
       );
     }
 
-    console.log("Submitting element changes: " + JSON.stringify(this.elementInfo(), null, 2));
+    //console.log("Submitting element changes: " + JSON.stringify(this.elementInfo(), null, 2));
     return this.elementService.getElementInfo(this.elementInfo()._id).pipe(
       concatMap(serverInfo => {
         const changes = serverInfo.getDifferencesOfOther(this.elementInfo());
@@ -82,20 +91,20 @@ export class ElementCard {
           return this.elementService.submitElementChanges(changes).pipe(
             map(() => {
               this.elementInfo().status = { completed: true };
-              this.status.set(this.elementInfo().status);
-              console.log("Element changed successfully!");
+              this.status.set('saved');
+              //console.log("Element changed successfully!");
               return true;
             })
           );
         }
         this.elementInfo().status = { completed: true };
-        this.status.set(this.elementInfo().status);
-        console.log("Element remained intact.");
+        this.status.set('saved');
+        //console.log("Element remained intact.");
         return of(true);
       }),
       catchError(err => {
         this.elementInfo().status = { completed: false };
-        this.status.set(this.elementInfo().status);
+        this.status.set('failed');
         console.error(`Failed to submit changes for element with ID ${this.elementInfo()._id}:`, err);
         return of(false);
       })

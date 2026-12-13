@@ -1,1 +1,0 @@
-import{Lr as ww,Sr as ub,n as $l,qt as Wl}from"./chunk-D61qlpJ1.js";var o=class e{static ɵfac=function(t){return new(t||e)};static ɵcmp=ww({type:e,selectors:[[`app-setting`]],decls:2,vars:0,template:function(t,p){t&1&&($l(0,`p`),ub(1,`setting works!`),Wl())},encapsulation:2})};export{o as Setting};

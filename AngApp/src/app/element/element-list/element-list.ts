@@ -27,7 +27,6 @@ import { ActivatedRoute } from '@angular/router';
 export class ElementList implements OnInit, AfterViewInit {
   readonly infoModels = input<ElementInfoModel[]>([]);
   readonly editMode = input(false);
-  //readonly parentDocumentId = input.required<string>();
   readonly saveNeeded = model<boolean>(false);
 
   readonly viewportScroller = inject(ViewportScroller);
@@ -57,6 +56,11 @@ export class ElementList implements OnInit, AfterViewInit {
   readonly leftPanelOpen = signal(true);
   readonly rightPanelOpen = signal(true);
   readonly deletedElementIds = signal<string[]>([]);
+  readonly status = linkedSignal<'waiting' | 'saving' | 'saved' | 'failed' | null>(() => {
+    if (!this.editMode()) return null;
+    if (this.saveNeeded()) return null;
+    return 'saved';
+  });
 
   readonly elementsList = viewChild("elementsListBox", { read: CdkDropList<ElementInfoModel[]> });
   readonly elementCards = viewChildren(ElementCard);
@@ -154,6 +158,7 @@ export class ElementList implements OnInit, AfterViewInit {
     //console.log("new list after drop: " + JSON.stringify(this.sortedElementInfoModels()));
 
     this.saveNeeded.set(true);
+    this.status.set(null);
   }
 
   /*getElementTemplateInfoModel(elmntType: string): ElementInfoModel {
@@ -380,24 +385,25 @@ export class ElementList implements OnInit, AfterViewInit {
         if (!elmntInfo._id.startsWith("template-")) {
           this.deletedElementIds().push(elmntInfo._id);
           this.saveNeeded.set(true);
+          this.status.set(null);
           //console.log("An element set to be deleted. id: " + elmntInfo._id);
         }
       }
     });
   }
-  editElement(elmntInfo: ElementInfoModel) {
-    /*const updatedList = [...this.sortedElementInfoModels()];
 
+  editElement(/*elmntInfo: ElementInfoModel*/) {
+    //const updatedList = [...this.sortedElementInfoModels()];
     // 1. edit
-    updatedList.splice(elmntInfo.order, 1, new ElementInfoModel(elmntInfo));
-
+    //updatedList.splice(elmntInfo.order, 1, new ElementInfoModel(elmntInfo));
     // 2. Push the new array reference into your writable signal
-    this.sortedElementInfoModels.set(updatedList);*/
+    //this.sortedElementInfoModels.set(updatedList);
 
     this.saveNeeded.set(true);
+    this.status.set(null);
   }
 
-  saveChanges() {
+  /*saveChanges() {
     const elementInfoModels = this.sortedElementInfoModels();
     let completelySaved = true;
 
@@ -429,10 +435,7 @@ export class ElementList implements OnInit, AfterViewInit {
                   //clientInfo = new ElementInfoModel({ ...clientInfo, status: { completed: true } });
                   console.log("an element changed: " + JSON.stringify(clientInfo));
                   return clientInfo;
-                })/*,
-                tap(elmntInfo => {
-                  clientInfo = new ElementInfoModel(elmntInfo);
-                }),*/
+                })
               );
             }
             //serverInfo.status = { completed: true };
@@ -488,15 +491,18 @@ export class ElementList implements OnInit, AfterViewInit {
       }
     });
 
-  }
-  saveChanges1() {
+  }*/
+
+  saveChanges() {
+    this.status.set('waiting');
+
     let completelySaved = true;
 
     // 1. upload new elements or new changes
     const saveElements$ = from(this.elementCards()).pipe(
       concatMap(elmnt => {
         return elmnt.save().pipe(
-          delay(1000),
+          //delay(1000),
           tap(res => {
             if (!res) {
               completelySaved = false;
@@ -525,7 +531,7 @@ export class ElementList implements OnInit, AfterViewInit {
     // 3. Run saves first, THEN deletions, THEN update signals
     concat(saveElements$, deleteElements$).pipe(
       finalize(() => {
-        // Runs once after BOTH saveElements$ and deleteElements$ completely finish
+        // Runs once after BOTH saveElements$ and deleteElements$ completely finished
         console.log("elements after save: " + JSON.stringify(this.sortedElementInfoModels(), null, 2));
         if (completelySaved) {
           this.saveNeeded.set(false);
