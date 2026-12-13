@@ -19,6 +19,7 @@ import { YoutubeElement } from '../element-types/youtube-element/youtube-element
 import { Element_ChangesModel, ElementService } from '../element-service';
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { JsonPipe } from '@angular/common';
+import { IdentityService } from '../../identity/identity-service';
 
 @Component({
   imports: [MatCard, MatCardHeader, MatCardContent, MatIconButton, MatIcon, MatMenu, MatMenuItem,
@@ -63,6 +64,7 @@ export type ElementType = (typeof ElementTypes)[number];
 export const FileElementTypes = ["img", "video", "voice", "file", "handdraw"];
 
 export class ElementInfoModel {
+  private readonly idService = inject(IdentityService);
   _id: string = null!;
   ownerId?: string = null!;
   parentDocumentId: string = null!;
@@ -89,7 +91,7 @@ export class ElementInfoModel {
     status?: { completed?: boolean, fileSize?: number, chunkIndex?: number, totalChunks?: number },
   }) {
     this._id = elementInfo._id ?? `template-${elementInfo.type}`;
-    this.ownerId = elementInfo.ownerId;
+    this.ownerId = elementInfo.ownerId ?? this.idService.myIdentityInfo.value()?.id;
     this.parentDocumentId = elementInfo.parentDocumentId;
     this.type = elementInfo.type;
     this.order = elementInfo.order ?? 0;

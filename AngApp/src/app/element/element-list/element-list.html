@@ -58,7 +58,7 @@
         @if(editMode()){
         <div cdkDropList #elementsListBox="cdkDropList" [cdkDropListData]="sortedElementInfoModels()"
             (cdkDropListDropped)="drop($event)" class="element-list" style="padding-bottom: 250px;">
-            @for(elmntInfo of sortedElementInfoModels(); track elmntInfo._id){
+            @for(elmntInfo of sortedElementInfoModels(); track elmntInfo){
             <div cdkDrag class="element-box">
                 <app-element-card [id]="elmntInfo._id" [elementInfoModel]="elmntInfo" [editMode]="editMode()"
                     [saveNeeded]="saveNeeded()" (delete)="deleteElement(elmntInfo)" (edited)="editElement(elmntInfo)">
