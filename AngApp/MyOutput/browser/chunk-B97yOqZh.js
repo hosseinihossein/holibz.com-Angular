@@ -1,1 +1,0 @@
-import{Rr as ww,Sr as ub,Vt as Wl,r as $l}from"./chunk-CtlipM__.js";var r=class s{static ɵfac=function(e){return new(e||s)};static ɵcmp=ww({type:s,selectors:[[`app-reset-password`]],decls:2,vars:0,template:function(e,p){e&1&&($l(0,`p`),ub(1,`reset-password works!`),Wl())},encapsulation:2})};export{r as ResetPassword};
