@@ -19,6 +19,9 @@ export class ElementService {
         if (!elmntInfo) {
             return null;
         }
+        if (elmntInfo._id.startsWith("template-")) {
+            return elmntInfo.value;
+        }
         if (FileElementTypes.includes(elmntInfo.type)) {
             return `/api/Storage/GetElementFile?userId=${elmntInfo.ownerId}&elementId=${elmntInfo._id}&fileName=${elmntInfo.value}`;
         }
@@ -70,6 +73,7 @@ export class ElementService {
             ).pipe(
                 map(res => {
                     elmntInfo._id = res._id;// valid id
+                    elmntInfo.status = { completed: true };
                     return elmntInfo;
                 }),
             );

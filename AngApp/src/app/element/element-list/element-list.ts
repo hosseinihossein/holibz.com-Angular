@@ -28,7 +28,7 @@ export class ElementList implements OnInit, AfterViewInit {
   readonly infoModels = input<ElementInfoModel[]>([]);
   readonly editMode = input(false);
   //readonly parentDocumentId = input.required<string>();
-  readonly saveNeeded = model();
+  readonly saveNeeded = model<boolean>(false);
 
   readonly viewportScroller = inject(ViewportScroller);
   readonly document = inject(DOCUMENT);

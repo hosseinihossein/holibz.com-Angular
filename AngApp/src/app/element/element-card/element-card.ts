@@ -32,6 +32,7 @@ import { JsonPipe } from '@angular/common';
 export class ElementCard {
   readonly elementInfoModel = input.required<ElementInfoModel>();
   readonly editMode = input<boolean>(false);
+  readonly saveNeeded = input<boolean>(false);
   readonly delete = output();
   readonly edited = output();
 
