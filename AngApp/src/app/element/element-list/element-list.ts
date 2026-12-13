@@ -422,17 +422,18 @@ export class ElementList implements OnInit, AfterViewInit {
             if (changes) {
               return this.elementService.submitElementChanges(changes).pipe(
                 map(() => {
-                  clientInfo.status = { completed: true };
+                  //clientInfo.status = { completed: true };
+                  clientInfo = new ElementInfoModel({ ...clientInfo, status: { completed: true } });
                   return clientInfo;
-                }),
+                })/*,
                 tap(elmntInfo => {
                   clientInfo = new ElementInfoModel(elmntInfo);
-                }),
+                }),*/
               );
             }
-            serverInfo.status = { completed: true };
-            clientInfo = new ElementInfoModel(serverInfo);
-            return of(serverInfo);
+            //serverInfo.status = { completed: true };
+            clientInfo = new ElementInfoModel({ ...serverInfo, status: { completed: true } });
+            return of(clientInfo);
           }),
           catchError(err => {
             completelySaved = false;
