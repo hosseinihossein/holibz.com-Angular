@@ -1,10 +1,10 @@
 <mat-card appearance="outlined" [class.showBorder]="editMode()||moreMenuOpened()">
     <mat-card-header [style.paddingTop.px]="editMode() ? 16 : 0" [style.paddingBottom.px]="editMode() ? 16 : 0">
-        @if(editMode() && elementInfoModel().status){
-        @if(!saveNeeded() && elementInfoModel().status?.completed){
+        @if(editMode() && elementInfo().status){
+        @if(!saveNeeded() && elementInfo().status?.completed){
         <mat-icon style="color: var(--mat-sys-primary);">cloud_done</mat-icon>
         }
-        <span>{{elementInfoModel().status | json}}</span>
+        <span>{{elementInfo().status | json}}</span>
         }
         @if(editMode()){
         <button matIconButton class="dragBtn" cdkDragHandle>
@@ -33,57 +33,57 @@
         </mat-menu>
     </mat-card-header>
     <mat-card-content>
-        @switch (elementInfoModel().type) {
+        @switch (elementInfo().type) {
         @case("h1"){
-        <app-h1-element #childElement [elementInfo]="elementInfoModel()" (edited)="edited.emit()">
+        <app-h1-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
         </app-h1-element>
         }
         @case("h2"){
-        <app-h2-element #childElement [elementInfo]="elementInfoModel()" (edited)="edited.emit()">
+        <app-h2-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
         </app-h2-element>
         }
         @case("p"){
-        <app-p-element #childElement [elementInfo]="elementInfoModel()" (edited)="edited.emit()">
+        <app-p-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
         </app-p-element>
         }
         @case("img"){
-        <app-img-element #childElement [elementInfo]="elementInfoModel()" (edited)="edited.emit()">
+        <app-img-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
         </app-img-element>
         }
         @case("code"){
-        <app-code-element #childElement [elementInfo]="elementInfoModel()" (edited)="edited.emit()">
+        <app-code-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
         </app-code-element>
         }
         @case("file"){
-        <app-file-element #childElement [elementInfo]="elementInfoModel()" (edited)="edited.emit()">
+        <app-file-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
         </app-file-element>
         }
         @case("link"){
-        <app-link-element #childElement [elementInfo]="elementInfoModel()" (edited)="edited.emit()">
+        <app-link-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
         </app-link-element>
         }
         @case("video"){
-        <app-video-element #childElement [elementInfo]="elementInfoModel()" (edited)="edited.emit()">
+        <app-video-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
         </app-video-element>
         }
         @case("voice"){
-        <app-voice-element #childElement [elementInfo]="elementInfoModel()" (edited)="edited.emit()">
+        <app-voice-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
         </app-voice-element>
         }
         @case("youtube"){
-        <app-youtube-element #childElement [elementInfo]="elementInfoModel()" (edited)="edited.emit()">
+        <app-youtube-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
         </app-youtube-element>
         }
         @case("tab"){
-        <app-tab-element #childElement [elementInfo]="elementInfoModel()" (edited)="edited.emit()">
+        <app-tab-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
         </app-tab-element>
         }
         @case("table"){
-        <app-table-element #childElement [elementInfo]="elementInfoModel()" (edited)="edited.emit()">
+        <app-table-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
         </app-table-element>
         }
         @case("handdraw"){
-        <app-handdraw-element #childElement [elementInfo]="elementInfoModel()" (edited)="edited.emit()">
+        <app-handdraw-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
         </app-handdraw-element>
         }
         }

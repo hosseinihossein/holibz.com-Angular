@@ -13,7 +13,7 @@
             <button matFab extended cdkDrag [cdkDragData]="tempElmntInfo">
                 <mat-icon>{{getIconIdForElementType(tempElmntInfo.type)}}</mat-icon>
                 <span class="template-name">{{getNameForElementType(tempElmntInfo.type)}}</span>
-                <app-element-card [elementInfoModel]="tempElmntInfo" *cdkDragPreview></app-element-card>
+                <app-element-card [elementInfo]="tempElmntInfo" *cdkDragPreview></app-element-card>
             </button>
             }
         </div>
@@ -60,7 +60,7 @@
             (cdkDropListDropped)="drop($event)" class="element-list" style="padding-bottom: 250px;">
             @for(elmntInfo of sortedElementInfoModels(); track elmntInfo._id){
             <div cdkDrag class="element-box">
-                <app-element-card [id]="elmntInfo._id" [elementInfoModel]="elmntInfo" [editMode]="editMode()"
+                <app-element-card [id]="elmntInfo._id" [elementInfo]="elmntInfo" [editMode]="editMode()"
                     [saveNeeded]="saveNeeded()" (delete)="deleteElement(elmntInfo)" (edited)="editElement(elmntInfo)">
                 </app-element-card>
             </div>
@@ -70,7 +70,7 @@
         @else {
         <div class="element-list">
             @for(elmntInfo of sortedElementInfoModels(); track elmntInfo._id){
-            <app-element-card [id]="elmntInfo._id" [elementInfoModel]="elmntInfo" [editMode]="editMode()">
+            <app-element-card [id]="elmntInfo._id" [elementInfo]="elmntInfo" [editMode]="editMode()">
             </app-element-card>
             }
         </div>

@@ -1,1 +1,0 @@
-import{It as Ul,Pt as Tw,Un as lb,n as $l}from"./chunk-C-kQmlfa.js";var o=class e{static ɵfac=function(t){return new(t||e)};static ɵcmp=Tw({type:e,selectors:[[`app-setting`]],decls:2,vars:0,template:function(t,p){t&1&&(Ul(0,`p`),lb(1,`setting works!`),$l())},encapsulation:2})};export{o as Setting};

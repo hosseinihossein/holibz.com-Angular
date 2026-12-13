@@ -1,1 +1,0 @@
-import{It as Ul,Pt as Tw,Un as lb,n as $l}from"./chunk-C-kQmlfa.js";var r=class s{static ɵfac=function(e){return new(e||s)};static ɵcmp=Tw({type:s,selectors:[[`app-reset-password`]],decls:2,vars:0,template:function(e,p){e&1&&(Ul(0,`p`),lb(1,`reset-password works!`),$l())},encapsulation:2})};export{r as ResetPassword};

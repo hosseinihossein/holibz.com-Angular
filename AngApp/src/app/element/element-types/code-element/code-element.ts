@@ -6,6 +6,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { MatDialog } from '@angular/material/dialog';
 import { EditTextarea, EditTextareaDataModel, EditTextareaResultModel } from '../../../shared/dialogs/edit-textarea/edit-textarea';
+import { ElementService } from '../../element-service';
 
 @Component({
   imports: [MatIcon, MatIconButton, MatTooltip],
@@ -21,6 +22,7 @@ export class CodeElement implements BaseElement {
 
   readonly clipboard = inject(Clipboard);
   readonly dialog = inject(MatDialog);
+  readonly elementService = inject(ElementService);
 
   codePreElement = viewChild<ElementRef<HTMLPreElement>>("codePre");
 
@@ -52,4 +54,5 @@ export class CodeElement implements BaseElement {
       }
     });
   }
+
 }

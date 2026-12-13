@@ -19,6 +19,7 @@ import { YoutubeElement } from '../element-types/youtube-element/youtube-element
 import { Element_ChangesModel, ElementService } from '../element-service';
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { JsonPipe } from '@angular/common';
+import { catchError, concatMap, delay, map, Observable, of, tap } from 'rxjs';
 
 @Component({
   imports: [MatCard, MatCardHeader, MatCardContent, MatIconButton, MatIcon, MatMenu, MatMenuItem,
@@ -30,7 +31,7 @@ import { JsonPipe } from '@angular/common';
   templateUrl: './element-card.html',
 })
 export class ElementCard {
-  readonly elementInfoModel = input.required<ElementInfoModel>();
+  readonly elementInfo = input.required<ElementInfoModel>();
   readonly editMode = input<boolean>(false);
   readonly saveNeeded = input<boolean>(false);
   readonly delete = output();
@@ -39,21 +40,60 @@ export class ElementCard {
   readonly elementRef = inject(ElementRef);
   readonly elementService = inject(ElementService);
 
-  readonly isNewTemplate = computed(() => this.elementInfoModel()._id.startsWith("template-") ? true : false);
-  readonly isIdUpdated = computed(() => this.elementInfoModel()._id.indexOf("_") >= 0 ? true : false);
+  readonly isNewTemplate = computed(() => this.elementInfo()._id.startsWith("template-") ? true : false);
+  readonly isIdUpdated = computed(() => this.elementInfo()._id.indexOf("_") >= 0 ? true : false);
 
   readonly moreMenuOpened = signal(false);
 
   readonly childElement = viewChild<BaseElement>("childElement");
   readonly fileEditable = computed(() => {
-    if (FileElementTypes.includes(this.elementInfoModel().type) &&
-      this.elementInfoModel()._id.startsWith("template-")) {
+    if (FileElementTypes.includes(this.elementInfo().type) &&
+      this.elementInfo()._id.startsWith("template-")) {
       return true;
     }
     return false;
   });
 
   constructor() { }
+
+  save(): Observable<boolean> {
+    if (this.elementInfo()._id.startsWith("template-")) {
+      console.log("Submitting new element: " + JSON.stringify(this.elementInfo(), null, 2));
+      return this.elementService.submitNewElement(this.elementInfo()).pipe(
+        map(() => {
+          console.log("Element submitted successfully!");
+          return true;
+        }),
+        catchError(err => {
+          console.error(`Failed to submit new element with ID ${this.elementInfo()._id}:`, err);
+          return of(false);// Keep original in list if save failed
+        })
+      );
+    }
+
+    console.log("Submitting element changes: " + JSON.stringify(this.elementInfo(), null, 2));
+    return this.elementService.getElementInfo(this.elementInfo()._id).pipe(
+      concatMap(serverInfo => {
+        const changes = serverInfo.getDifferencesOfOther(this.elementInfo());
+        if (changes) {
+          return this.elementService.submitElementChanges(changes).pipe(
+            map(() => {
+              this.elementInfo().status = { completed: true };
+              console.log("Element changed successfully!");
+              return true;
+            })
+          );
+        }
+        this.elementInfo().status = { completed: true };
+        console.log("Element remained intact.");
+        return of(true);
+      }),
+      catchError(err => {
+        console.error(`Failed to submit changes for element with ID ${this.elementInfo()._id}:`, err);
+        return of(false);
+      })
+    );
+  }
 
 }
 

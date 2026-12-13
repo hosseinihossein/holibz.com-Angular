@@ -1,5 +1,5 @@
 import { CdkDrag, CdkDragDrop, CdkDragPreview, CdkDropList, copyArrayItem, moveItemInArray } from '@angular/cdk/drag-drop';
-import { afterRenderEffect, AfterViewInit, Component, computed, DOCUMENT, inject, input, linkedSignal, model, OnInit, output, PLATFORM_ID, signal, viewChild } from '@angular/core';
+import { afterRenderEffect, AfterViewInit, Component, computed, DOCUMENT, inject, input, linkedSignal, model, OnInit, output, PLATFORM_ID, signal, viewChild, viewChildren } from '@angular/core';
 import { MatFabButton, MatMiniFabButton } from '@angular/material/button';
 import { MatSidenavContainer, MatSidenav, MatSidenavContent } from '@angular/material/sidenav';
 import { ElementCard, ElementInfoModel, ElementTypes } from '../element-card/element-card';
@@ -59,6 +59,7 @@ export class ElementList implements OnInit, AfterViewInit {
   readonly deletedElementIds = signal<string[]>([]);
 
   readonly elementsList = viewChild("elementsListBox", { read: CdkDropList<ElementInfoModel[]> });
+  readonly elementCards = viewChildren(ElementCard);
 
   constructor() {
     // afterRenderEffect only runs in the browser after the DOM is ready (SSR-safe)
@@ -473,6 +474,61 @@ export class ElementList implements OnInit, AfterViewInit {
         )
       )
     ).subscribe(({ updatedModels, deleteResults }) => {
+      // Update models signal with the fresh server responses
+      //this.sortedElementInfoModels.set(updatedModels.sort((a, b) => a.order - b.order));
+
+      // Only remove IDs from deletedElementIds that actually succeeded on the server
+      const failedIds = deleteResults.filter(r => !r.deleted).map(r => r.id);
+      this.deletedElementIds.set(failedIds);
+
+      console.log("elements after save: " + JSON.stringify(this.sortedElementInfoModels(), null, 2));
+
+      if (completelySaved) {
+        this.saveNeeded.set(false);
+      }
+    });
+
+  }
+  saveChanges1() {
+    let completelySaved = true;
+
+    // 1. upload new elements or new changes
+    const saveElements$ = from(this.elementCards()).pipe(
+      concatMap(elmnt => {
+        return elmnt.save().pipe(
+          delay(5000),
+          tap(res => {
+            if (!res) {
+              completelySaved = false;
+            }
+          })
+        );
+      }),
+      toArray() // Collects all updated/preserved models into a new array
+    );
+
+    // 2. delete the specified elements
+    const deletedElementIds = this.deletedElementIds();
+    const deleteElements$ = from(deletedElementIds).pipe(
+      concatMap(id => this.elementService.deleteElement(id).pipe(
+        map(() => ({ id, deleted: true })),
+        catchError(err => {
+          completelySaved = false;
+          console.error(`Failed to delete ID ${id}:`, err);
+          return of({ id, deleted: false });
+        })
+      )),
+      toArray() // Optional: collects all individual responses into a single array at the end
+    );
+
+    // 3. Run saves first, THEN deletions, THEN update signals
+    saveElements$.pipe(
+      concatMap(() =>
+        deleteElements$.pipe(
+          map(deleteResults => ({ deleteResults }))
+        )
+      )
+    ).subscribe(({ deleteResults }) => {
       // Update models signal with the fresh server responses
       //this.sortedElementInfoModels.set(updatedModels.sort((a, b) => a.order - b.order));
 
