@@ -405,9 +405,9 @@ export class ElementList implements OnInit, AfterViewInit {
       concatMap(clientInfo => {
         if (clientInfo._id.startsWith("template-")) {
           return this.elementService.submitNewElement(clientInfo).pipe(
-            tap(elmntInfo => {
+            /*tap(elmntInfo => {
               clientInfo = new ElementInfoModel(elmntInfo);
-            }),
+            }),*/
             catchError(err => {
               completelySaved = false;
               console.error(`Failed to submit new element with ID ${clientInfo._id}:`, err);
@@ -422,8 +422,8 @@ export class ElementList implements OnInit, AfterViewInit {
             if (changes) {
               return this.elementService.submitElementChanges(changes).pipe(
                 map(() => {
-                  //clientInfo.status = { completed: true };
-                  clientInfo = new ElementInfoModel({ ...clientInfo, status: { completed: true } });
+                  clientInfo.status = { completed: true };
+                  //clientInfo = new ElementInfoModel({ ...clientInfo, status: { completed: true } });
                   return clientInfo;
                 })/*,
                 tap(elmntInfo => {
@@ -432,7 +432,8 @@ export class ElementList implements OnInit, AfterViewInit {
               );
             }
             //serverInfo.status = { completed: true };
-            clientInfo = new ElementInfoModel({ ...serverInfo, status: { completed: true } });
+            //clientInfo = new ElementInfoModel({ ...serverInfo, status: { completed: true } });
+            clientInfo.status = { completed: true };
             return of(clientInfo);
           }),
           catchError(err => {
