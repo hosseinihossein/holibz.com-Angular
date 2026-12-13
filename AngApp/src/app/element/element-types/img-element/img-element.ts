@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, OutputEmitterRef } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, output, OutputEmitterRef } from '@angular/core';
 import { BaseElement, ElementInfoModel } from '../../element-card/element-card';
 import { MatDialog } from '@angular/material/dialog';
 import { NgOptimizedImage } from '@angular/common';
@@ -21,9 +21,9 @@ export class ImgElement implements BaseElement {
 
   readonly editable: boolean = false;
 
-  readonly imageUrl = computed(() =>
-    this.elmntService.getElementFileUrl(this.elementInfo())
-  );
+  readonly imageUrl = linkedSignal(() => {
+    return this.elmntService.getElementFileUrl(this.elementInfo())
+  });
 
   constructor() { }
 
@@ -42,13 +42,17 @@ export class ImgElement implements BaseElement {
     });
   }
   chooseFile(): void {
-    this.dialog.open<GetImage, GetImage_DataModel, GetImage_ResultModel>(GetImage, {
-      /*data: {
-        
-      }*/
-    }).afterClosed().subscribe(result => {
+    this.dialog.open<GetImage, GetImage_DataModel, GetImage_ResultModel>(GetImage,
+      /* {data: {}}*/
+    ).afterClosed().subscribe(result => {
       if (result?.file) {
         this.elementInfo().file = result.file;
+        const reader = new FileReader(); // Create a FileReader instance
+        // Load the image as a Data URL
+        reader.onload = (e) => {
+          this.imageUrl.set(e.target!.result as string);
+        };
+        reader.readAsDataURL(this.elementInfo().file!); // Read the file as a Data URL
         this.edited.emit();
       }
     });

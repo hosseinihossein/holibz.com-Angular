@@ -385,13 +385,13 @@ export class ElementList implements OnInit, AfterViewInit {
     });
   }
   editElement(elmntInfo: ElementInfoModel) {
-    const updatedList = [...this.sortedElementInfoModels()];
+    /*const updatedList = [...this.sortedElementInfoModels()];
 
     // 1. edit
     updatedList.splice(elmntInfo.order, 1, new ElementInfoModel(elmntInfo));
 
     // 2. Push the new array reference into your writable signal
-    this.sortedElementInfoModels.set(updatedList);
+    this.sortedElementInfoModels.set(updatedList);*/
 
     this.saveNeeded.set(true);
   }
