@@ -496,7 +496,7 @@ export class ElementList implements OnInit, AfterViewInit {
     const saveElements$ = from(this.elementCards()).pipe(
       concatMap(elmnt => {
         return elmnt.save().pipe(
-          delay(5000),
+          delay(2000),
           tap(res => {
             if (!res) {
               completelySaved = false;
@@ -504,7 +504,7 @@ export class ElementList implements OnInit, AfterViewInit {
           })
         );
       }),
-      toArray() // Collects all updated/preserved models into a new array
+      //toArray() // Collects all updated/preserved models into a new array
     );
 
     // 2. delete the specified elements
@@ -529,8 +529,6 @@ export class ElementList implements OnInit, AfterViewInit {
         )
       )
     ).subscribe(({ deleteResults }) => {
-      // Update models signal with the fresh server responses
-      //this.sortedElementInfoModels.set(updatedModels.sort((a, b) => a.order - b.order));
 
       // Only remove IDs from deletedElementIds that actually succeeded on the server
       const failedIds = deleteResults.filter(r => !r.deleted).map(r => r.id);
