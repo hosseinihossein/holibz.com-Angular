@@ -42,7 +42,7 @@ export class ElementList implements OnInit, AfterViewInit {
   readonly parentDocumentId = computed(() => this.params()?.get("docId"));
   readonly templateElementInfoModels = computed<ElementInfoModel[]>(() => {
     if (this.parentDocumentId()) {
-      return ElementTypes.map(t => new ElementInfoModel({ type: t, parentDocumentId: this.parentDocumentId()! }));
+      return ElementTypes.map(t => new ElementInfoModel({ type: t, parentDocumentId: this.parentDocumentId()!, ownerId: this.identitySerice.myIdentityInfo.value()?.id }));
     }
     return [];
   });
