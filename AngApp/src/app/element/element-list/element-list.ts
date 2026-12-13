@@ -405,6 +405,9 @@ export class ElementList implements OnInit, AfterViewInit {
       concatMap(clientInfo => {
         if (clientInfo._id.startsWith("template-")) {
           return this.elementService.submitNewElement(clientInfo).pipe(
+            tap(elmntInfo => {
+              clientInfo = new ElementInfoModel(elmntInfo);
+            }),
             catchError(err => {
               completelySaved = false;
               console.error(`Failed to submit new element with ID ${clientInfo._id}:`, err);
@@ -421,10 +424,14 @@ export class ElementList implements OnInit, AfterViewInit {
                 map(() => {
                   clientInfo.status = { completed: true };
                   return clientInfo;
-                })
+                }),
+                tap(elmntInfo => {
+                  clientInfo = new ElementInfoModel(elmntInfo);
+                }),
               );
             }
             serverInfo.status = { completed: true };
+            clientInfo = new ElementInfoModel(serverInfo);
             return of(serverInfo);
           }),
           catchError(err => {
@@ -460,7 +467,7 @@ export class ElementList implements OnInit, AfterViewInit {
       )
     ).subscribe(({ updatedModels, deleteResults }) => {
       // Update models signal with the fresh server responses
-      this.sortedElementInfoModels.set(updatedModels.sort((a, b) => a.order - b.order));
+      //this.sortedElementInfoModels.set(updatedModels.sort((a, b) => a.order - b.order));
 
       // Only remove IDs from deletedElementIds that actually succeeded on the server
       const failedIds = deleteResults.filter(r => !r.deleted).map(r => r.id);

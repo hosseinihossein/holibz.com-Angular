@@ -118,7 +118,8 @@ export class DocumentPage {
       }
     }).afterClosed().subscribe(result => {
       if (result?.confirmed) {
-        this.elementInfoModels.set([...this.elementInfoModels()]);
+        //this.elementInfoModels.set([...this.elementInfoModels()]);
+        this.elementInfoModelsResource.reload();
         this.saveNeeded.set(false);
       }
     });
