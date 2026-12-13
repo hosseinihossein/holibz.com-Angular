@@ -10,7 +10,7 @@ import { IdentityService } from '../../identity/identity-service';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDelete, ConfirmDeleteDataModel, ConfirmDeleteResultModel } from '../../shared/dialogs/confirm-delete/confirm-delete';
 import { ElementService } from '../element-service';
-import { catchError, concat, concatMap, from, map, Observable, of, tap, toArray } from 'rxjs';
+import { catchError, concat, concatMap, delay, from, map, Observable, of, tap, toArray } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 
@@ -405,9 +405,11 @@ export class ElementList implements OnInit, AfterViewInit {
       concatMap(clientInfo => {
         if (clientInfo._id.startsWith("template-")) {
           return this.elementService.submitNewElement(clientInfo).pipe(
-            /*tap(elmntInfo => {
-              clientInfo = new ElementInfoModel(elmntInfo);
-            }),*/
+            tap(elmntInfo => {
+              //clientInfo = new ElementInfoModel(elmntInfo);
+              console.log("new element submitted: " + JSON.stringify(elmntInfo));
+            }),
+            delay(5000),
             catchError(err => {
               completelySaved = false;
               console.error(`Failed to submit new element with ID ${clientInfo._id}:`, err);
@@ -424,6 +426,7 @@ export class ElementList implements OnInit, AfterViewInit {
                 map(() => {
                   clientInfo.status = { completed: true };
                   //clientInfo = new ElementInfoModel({ ...clientInfo, status: { completed: true } });
+                  console.log("an element changed: " + JSON.stringify(clientInfo));
                   return clientInfo;
                 })/*,
                 tap(elmntInfo => {
@@ -434,8 +437,10 @@ export class ElementList implements OnInit, AfterViewInit {
             //serverInfo.status = { completed: true };
             //clientInfo = new ElementInfoModel({ ...serverInfo, status: { completed: true } });
             clientInfo.status = { completed: true };
+            console.log("an element changed: " + JSON.stringify(clientInfo));
             return of(clientInfo);
           }),
+          delay(5000),
           catchError(err => {
             completelySaved = false;
             console.error(`Failed to submit changes for element with ID ${clientInfo._id}:`, err);
