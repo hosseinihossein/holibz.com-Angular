@@ -56,7 +56,7 @@ export class ElementList implements OnInit, AfterViewInit {
   readonly leftPanelOpen = signal(true);
   readonly rightPanelOpen = signal(true);
   readonly deletedElementIds = signal<string[]>([]);
-  readonly status = linkedSignal<'waiting' | 'saving' | 'saved' | 'failed' | null>(() => {
+  readonly overallStatus = linkedSignal<'waiting' | 'saved' | null>(() => {
     if (!this.editMode()) return null;
     if (this.saveNeeded()) return null;
     return 'saved';
@@ -158,7 +158,7 @@ export class ElementList implements OnInit, AfterViewInit {
     //console.log("new list after drop: " + JSON.stringify(this.sortedElementInfoModels()));
 
     this.saveNeeded.set(true);
-    this.status.set(null);
+    //this.status.set(null);
   }
 
   /*getElementTemplateInfoModel(elmntType: string): ElementInfoModel {
@@ -385,7 +385,7 @@ export class ElementList implements OnInit, AfterViewInit {
         if (!elmntInfo._id.startsWith("template-")) {
           this.deletedElementIds().push(elmntInfo._id);
           this.saveNeeded.set(true);
-          this.status.set(null);
+          //this.status.set(null);
           //console.log("An element set to be deleted. id: " + elmntInfo._id);
         }
       }
@@ -400,7 +400,7 @@ export class ElementList implements OnInit, AfterViewInit {
     //this.sortedElementInfoModels.set(updatedList);
 
     this.saveNeeded.set(true);
-    this.status.set(null);
+    //this.status.set(null);
   }
 
   /*saveChanges() {
@@ -494,7 +494,7 @@ export class ElementList implements OnInit, AfterViewInit {
   }*/
 
   saveChanges() {
-    this.status.set('waiting');
+    this.overallStatus.set('waiting');
 
     let completelySaved = true;
 

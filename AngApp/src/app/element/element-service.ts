@@ -8,7 +8,9 @@ export class ElementService {
     private readonly httpClient = inject(HttpClient);
 
     // 1 MB per chunk (safe for default Kestrel/NGINX limits)
-    private readonly CHUNK_SIZE = 1 * 1024 * 1024;
+    //private readonly CHUNK_SIZE = 1 * 1024 * 1024;
+    // 100 KB per chunk (safe for default Kestrel/NGINX limits)
+    private readonly CHUNK_SIZE = 100 * 1024;
 
     readonly GetElementInfoModelsOfDoc_Url = "/api/Element/GetElementInfoModelsOfDoc?docId="
     readonly GetElementInfo_Url = "/api/Element/GetElementInfo?elementId=";

@@ -61,7 +61,7 @@
             @for(elmntInfo of sortedElementInfoModels(); track elmntInfo._id){
             <div cdkDrag class="element-box">
                 <app-element-card [id]="elmntInfo._id" [elementInfo]="elmntInfo" [editMode]="editMode()"
-                    [saveNeeded]="saveNeeded()" [(status)]="status" (delete)="deleteElement(elmntInfo)"
+                    [saveNeeded]="saveNeeded()" [overallStatus]="overallStatus()" (delete)="deleteElement(elmntInfo)"
                     (edited)="editElement()">
                 </app-element-card>
             </div>

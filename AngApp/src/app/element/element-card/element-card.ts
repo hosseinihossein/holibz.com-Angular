@@ -34,7 +34,7 @@ export class ElementCard {
   readonly elementInfo = input.required<ElementInfoModel>();
   readonly editMode = input<boolean>(false);
   readonly saveNeeded = input<boolean>(false);
-  readonly status = model<'waiting' | 'saving' | 'saved' | 'failed' | null>(null);
+  readonly overallStatus = input<'waiting' | 'saved' | null>(null);
   readonly delete = output();
   readonly edited = output();
 
@@ -45,6 +45,7 @@ export class ElementCard {
   readonly isIdUpdated = computed(() => this.elementInfo()._id.indexOf("_") >= 0 ? true : false);
 
   readonly moreMenuOpened = signal(false);
+  readonly status = linkedSignal<'waiting' | 'saving' | 'saved' | 'failed' | null>(() => this.overallStatus());
   readonly progress = signal(0);
 
   readonly childElement = viewChild<BaseElement>("childElement");
