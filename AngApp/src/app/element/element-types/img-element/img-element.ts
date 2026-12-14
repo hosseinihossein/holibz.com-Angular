@@ -5,9 +5,11 @@ import { NgOptimizedImage } from '@angular/common';
 import { EditInputText, EditInputTextDataModel, EditInputTextResultModel } from '../../../shared/dialogs/edit-input-text/edit-input-text';
 import { GetImage, GetImage_DataModel, GetImage_ResultModel } from '../../../shared/dialogs/get-image/get-image';
 import { ElementService } from '../../element-service';
+import { MatTooltip } from '@angular/material/tooltip';
+import { LargeImg } from '../../../shared/dialogs/large-img/large-img';
 
 @Component({
-  imports: [NgOptimizedImage],
+  imports: [NgOptimizedImage, MatTooltip],
   selector: 'app-img-element',
   styleUrl: './img-element.css',
   templateUrl: './img-element.html',
@@ -24,6 +26,7 @@ export class ImgElement implements BaseElement {
   readonly imageUrl = linkedSignal(() => {
     return this.elmntService.getElementFileUrl(this.elementInfo())
   });
+  readonly title = linkedSignal(() => this.elementInfo().title);
 
   constructor() { }
 
@@ -32,11 +35,12 @@ export class ImgElement implements BaseElement {
       data: {
         label: "Image Title",
         maxLength: 60,
-        value: this.elementInfo().value,
+        value: this.elementInfo().title,
       }
     }).afterClosed().subscribe(result => {
       if (result?.value) {
         this.elementInfo().title = result.value;
+        this.title.set(this.elementInfo().title);
         this.edited.emit();
       }
     });
@@ -47,18 +51,23 @@ export class ImgElement implements BaseElement {
     ).afterClosed().subscribe(result => {
       if (result?.file) {
         this.elementInfo().file = result.file;
+        this.elementInfo().title = result.file.name.substring(0, 60);
+
         const reader = new FileReader(); // Create a FileReader instance
         // Load the image as a Data URL
         reader.onload = (e) => {
           this.imageUrl.set(e.target!.result as string);
         };
         reader.readAsDataURL(this.elementInfo().file!); // Read the file as a Data URL
+
+        this.title.set(this.elementInfo().title);
+
         this.edited.emit();
       }
     });
   }
 
   openLargeImage() {
-    //this.dialog.open(LargeImg, {data:{imgSrc:this.elementModel().value, imgTitle: this.elementModel().title}});
+    this.dialog.open(LargeImg, { data: { imgSrc: this.imageUrl(), imgTitle: this.title() } });
   }
 }

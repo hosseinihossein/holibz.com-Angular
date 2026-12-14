@@ -5,15 +5,14 @@
         <mat-icon style="color: var(--mat-sys-primary);">cloud_done</mat-icon>
         }
         @if(status() === 'waiting'){
-        <!--mat-icon style="color: var(--mat-sys-primary);">cloud_done</mat-icon-->
+        <app-wait-spinner></app-wait-spinner>
         }
-        @if(status() === 'saving'){
-        <!--mat-icon style="color: var(--mat-sys-primary);">cloud_done</mat-icon-->
+        @if(status() === 'saving' && progress()){
+        <app-wait-spinner [value]="progress()"></app-wait-spinner>
         }
         @if(status() === 'failed'){
         <mat-icon style="color: var(--mat-sys-error);">sync_problem</mat-icon>
         }
-        <span>{{status() | json}}</span>
         }
         @if(editMode()){
         <button matIconButton class="dragBtn" cdkDragHandle>

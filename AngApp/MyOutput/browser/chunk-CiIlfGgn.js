@@ -1,1 +1,0 @@
-import{Ot as Wl,b as Ew,cr as sb,r as $l}from"./chunk-CtNlcM0z.js";var o=class e{static ɵfac=function(t){return new(t||e)};static ɵcmp=Ew({type:e,selectors:[[`app-setting`]],decls:2,vars:0,template:function(t,p){t&1&&($l(0,`p`),sb(1,`setting works!`),Wl())},encapsulation:2})};export{o as Setting};

@@ -20,12 +20,13 @@ import { Element_ChangesModel, ElementService } from '../element-service';
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { JsonPipe } from '@angular/common';
 import { catchError, concatMap, delay, map, Observable, of, tap } from 'rxjs';
+import { WaitSpinner } from '../../shared/components/wait-spinner/wait-spinner';
 
 @Component({
   imports: [MatCard, MatCardHeader, MatCardContent, MatIconButton, MatIcon, MatMenu, MatMenuItem,
     MatMenuTrigger, H1Element, H2Element, PElement, CodeElement, FileElement, HanddrawElement,
     ImgElement, LinkElement, TabElement, TableElement, VideoElement, VoiceElement, YoutubeElement,
-    MatCardActions, MatButton, CdkDragHandle, JsonPipe,],
+    MatCardActions, MatButton, CdkDragHandle, WaitSpinner,],
   selector: 'app-element-card',
   styleUrl: './element-card.css',
   templateUrl: './element-card.html',
@@ -178,7 +179,7 @@ export class ElementInfoModel {
           this.value = 'Sub-Heading';
           break;
         case "handdraw":
-          this.value = '/Logo/HoLibz_Logo_Light_Blue_360.webp';
+          this.value = 'https://img.icons8.com/ios/100/sign-up.png';
           if (!this.title) {
             this.title = 'Hand Drawing';
           }
@@ -212,21 +213,10 @@ export class ElementInfoModel {
   }
 
   getDifferencesOfOther(other: ElementInfoModel): { _id: string, value?: string, order?: number, title?: string } | null {
-    // 1. Check if it's the exact same reference
     if (this === other) return null;
 
-    // 2. Check if 'other' is actually an instance of ElementInfoModel
-    //if (!(other instanceof ElementInfoModel)) return false;
     if (!(other instanceof ElementInfoModel)) throw ("!(other instanceof ElementInfoModel)");
 
-    // 3. Compare primitive properties
-    /*if (this._id !== other._id ||
-      this.value !== other.value ||
-      this.order !== other.order ||
-      (this.title && other.title && this.title !== other.title)
-    ) {
-      return false;
-    }*/
     if (this._id !== other._id) throw ("this._id !== other._id");
 
     let result: Element_ChangesModel = {

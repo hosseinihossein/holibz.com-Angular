@@ -1,0 +1,1 @@
+import{Ar as vw,c as Bl,k as Hl,yn as ib}from"./chunk-DBauwFVD.js";var r=class s{static ɵfac=function(e){return new(e||s)};static ɵcmp=vw({type:s,selectors:[[`app-reset-password`]],decls:2,vars:0,template:function(e,p){e&1&&(Hl(0,`p`),ib(1,`reset-password works!`),Bl())},encapsulation:2})};export{r as ResetPassword};

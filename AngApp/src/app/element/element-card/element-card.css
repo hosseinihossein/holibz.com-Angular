@@ -10,9 +10,15 @@ mat-card.showBorder{
 mat-card-header{
     padding: 16px 0;
 }
+mat-card-header>mat-icon,
+mat-card-header>.dragBtn,
+mat-card-header>.moreBtn/*,
+mat-card-header>app-wait-spinner*/{
+    position: absolute;
+}
 mat-card-header .dragBtn{
     display: block;
-    position: absolute;
+    /*position: absolute;*/
     right: 50%;
     top: 0;
     transform: translateX(50%);
@@ -20,13 +26,21 @@ mat-card-header .dragBtn{
 }
 mat-card-header .moreBtn{
     display: none;
-    position: absolute;
+    /*position: absolute;*/
     right: 0;
     top: -8px;
 }
 mat-card:hover .moreBtn,
 button.moreBtn.showBtn{
     display: block;
+}
+mat-card-header>app-wait-spinner{
+    top: 0;
+    left: 0;
+    right: auto;
+    bottom: auto;
+    width: 24px;
+    height: 24px;
 }
 
 .mat-mdc-card-content:last-child{

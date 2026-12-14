@@ -4,6 +4,7 @@ import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { EditTextarea, EditTextareaDataModel, EditTextareaResultModel } from '../../../shared/dialogs/edit-textarea/edit-textarea';
+import { EditInputText, EditInputTextDataModel, EditInputTextResultModel } from '../../../shared/dialogs/edit-input-text/edit-input-text';
 
 @Component({
   imports: [MatIcon, MatButton],
@@ -19,11 +20,23 @@ export class LinkElement implements BaseElement {
   readonly dialog = inject(MatDialog);
 
   constructor() { }
-  chooseFile(): void {
-    throw new Error('Method not implemented.');
+  edit(): void {
+    this.dialog.open<EditInputText, EditInputTextDataModel, EditInputTextResultModel>(EditInputText, {
+      data: {
+        label: "Title",
+        maxLength: 128,
+        minLength: 1,
+        value: this.elementInfo().title,
+      }
+    }).afterClosed().subscribe(result => {
+      if (result?.value) {
+        this.elementInfo().title = result.value;
+        this.edited.emit();
+      }
+    });
   }
 
-  edit(): void {
+  chooseFile(): void {
     this.dialog.open<EditTextarea, EditTextareaDataModel, EditTextareaResultModel>(EditTextarea, {
       data: {
         label: "Link",

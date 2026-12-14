@@ -1,1 +1,0 @@
-import{Ot as Wl,b as Ew,cr as sb,r as $l}from"./chunk-CtNlcM0z.js";var r=class s{static ɵfac=function(e){return new(e||s)};static ɵcmp=Ew({type:s,selectors:[[`app-reset-password`]],decls:2,vars:0,template:function(e,p){e&1&&($l(0,`p`),sb(1,`reset-password works!`),Wl())},encapsulation:2})};export{r as ResetPassword};
