@@ -3,7 +3,7 @@
     Warning
 </h2>
 <mat-dialog-content>
-    <p>Are you sure you want to <strong>{{data.operation}}</strong>{{' '+data.itemType}}?</p>
+    <p>Are you sure you want to <strong>{{data.operation}}</strong>{{' '+(data.itemType ?? '')}}?</p>
     @if(data.itemName){
     <p style="color:var(--mat-sys-on-error-container);">"{{data.itemName}}"</p>
     }
