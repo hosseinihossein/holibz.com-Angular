@@ -15,6 +15,7 @@ mat-card-header>.dragBtn,
 mat-card-header>.moreBtn/*,
 mat-card-header>app-wait-spinner*/{
     position: absolute;
+    top: 0;
 }
 mat-card-header .dragBtn{
     display: block;
@@ -35,12 +36,12 @@ button.moreBtn.showBtn{
     display: block;
 }
 mat-card-header>app-wait-spinner{
-    top: 0;
-    left: 0;
+    top: 12px;
     right: auto;
     bottom: auto;
-    width: 24px;
-    height: 24px;
+}
+mat-card-header #failedBtn{
+    left: 0;
 }
 
 .mat-mdc-card-content:last-child{

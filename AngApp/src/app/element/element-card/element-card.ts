@@ -18,15 +18,15 @@ import { VoiceElement } from '../element-types/voice-element/voice-element';
 import { YoutubeElement } from '../element-types/youtube-element/youtube-element';
 import { Element_ChangesModel, ElementService } from '../element-service';
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
-import { JsonPipe } from '@angular/common';
 import { catchError, concatMap, delay, map, Observable, of, tap } from 'rxjs';
 import { WaitSpinner } from '../../shared/components/wait-spinner/wait-spinner';
+import { MatTooltip } from '@angular/material/tooltip';
 
 @Component({
   imports: [MatCard, MatCardHeader, MatCardContent, MatIconButton, MatIcon, MatMenu, MatMenuItem,
     MatMenuTrigger, H1Element, H2Element, PElement, CodeElement, FileElement, HanddrawElement,
     ImgElement, LinkElement, TabElement, TableElement, VideoElement, VoiceElement, YoutubeElement,
-    MatCardActions, MatButton, CdkDragHandle, WaitSpinner,],
+    MatCardActions, MatButton, CdkDragHandle, WaitSpinner, MatTooltip],
   selector: 'app-element-card',
   styleUrl: './element-card.css',
   templateUrl: './element-card.html',
@@ -48,6 +48,29 @@ export class ElementCard {
   readonly moreMenuOpened = signal(false);
   readonly status = linkedSignal<'waiting' | 'saving' | 'saved' | 'failed' | null>(() => this.overallStatus());
   readonly progress = signal(0);
+  readonly editBtnName = computed<string>(() =>
+    FileElementTypes.includes(this.elementInfo().type) || this.elementInfo().type === 'link' ?
+      "Edit Title" :
+      "Edit"
+  );
+  readonly chooseFileBtnName = computed<string>(() => {
+    switch (this.elementInfo().type) {
+      case 'img':
+        return "Choose Image";
+      case 'file':
+        return "Choose File";
+      case 'handdraw':
+        return "Draw";
+      case 'link':
+        return "Set Url";
+      default:
+        return "Select";
+    }
+  });
+
+  readonly disableEditBtns = computed(() =>
+    this.status() === 'waiting' || this.status() === 'saving'
+  );
 
   readonly childElement = viewChild<BaseElement>("childElement");
   readonly fileEditable = computed(() => {
@@ -66,20 +89,23 @@ export class ElementCard {
       //console.log("Submitting new element: " + JSON.stringify(this.elementInfo(), null, 2));
       return this.elementService.submitNewElement(this.elementInfo()).pipe(
         map(() => {
-          if (this.elementInfo().status?.completed) {
-            this.status.set('saved');
+          if (this.elementInfo().fileStatus) {
+            if (this.elementInfo().fileStatus!.completed) {
+              this.status.set('saved');
+            }
+            else if (this.elementInfo().fileStatus!.chunkIndex && this.elementInfo().fileStatus!.totalChunks) {
+              this.progress.set(Math.ceil(((this.elementInfo().fileStatus!.chunkIndex! + 1) / this.elementInfo().fileStatus!.totalChunks!) * 100));
+            }
           }
-          else if (this.elementInfo().status &&
-            this.elementInfo().status?.chunkIndex &&
-            this.elementInfo().status?.totalChunks) {
-            this.progress.set(Math.ceil(((this.elementInfo().status!.chunkIndex! + 1) / this.elementInfo().status!.totalChunks!) * 100));
+          else {
+            this.status.set('saved');
           }
           //console.log("Element submitted successfully!");
           return true;
         }),
         catchError(err => {
           this.status.set('failed');
-          console.error(`Failed to submit new element with ID ${this.elementInfo()._id}:`, err);
+          console.error(`Failed to submit element with ID ${this.elementInfo()._id}:`, err);
           return of(false);// Keep original in list if save failed
         })
       );
@@ -92,25 +118,43 @@ export class ElementCard {
         if (changes) {
           return this.elementService.submitElementChanges(changes).pipe(
             map(() => {
-              this.elementInfo().status = { completed: true };
+              //this.elementInfo().status = { completed: true };
               this.status.set('saved');
               //console.log("Element changed successfully!");
               return true;
             })
           );
         }
-        this.elementInfo().status = { completed: true };
+
+        //this.elementInfo().status = { completed: true };
         this.status.set('saved');
         //console.log("Element remained intact.");
         return of(true);
       }),
       catchError(err => {
-        this.elementInfo().status = { completed: false };
+        //this.elementInfo().status = { completed: false };
         this.status.set('failed');
         console.error(`Failed to submit changes for element with ID ${this.elementInfo()._id}:`, err);
         return of(false);
       })
     );
+  }
+
+  trySubmitFileAgain() {
+    this.status.set('saving');
+    if (FileElementTypes.includes(this.elementInfo().type) && this.elementInfo().file) {
+      if (this.elementInfo().fileStatus && !this.elementInfo().fileStatus!.completed) {
+        this.elementService.submitFile(
+          this.elementInfo(), this.elementInfo().file!, this.elementInfo().fileStatus!.chunkIndex! + 1
+        ).subscribe({
+          complete: () => this.status.set('saved'),
+          error: err => {
+            this.status.set('failed');
+            console.error("Failed to save file: " + JSON.stringify(err));
+          }
+        });
+      }
+    }
   }
 
 }
@@ -131,7 +175,7 @@ export class ElementInfoModel {
   lastUpdatedAt: Date = null!;
   createdAt: Date = null!;
   file?: File;
-  status?: { completed?: boolean, fileSize?: number, chunkIndex?: number, totalChunks?: number };
+  fileStatus?: { completed?: boolean, fileSize?: number, chunkIndex?: number, totalChunks?: number };
 
   constructor(elementInfo: {
     _id?: string,
@@ -144,7 +188,7 @@ export class ElementInfoModel {
     lastUpdatedAt?: Date,
     createdAt?: Date,
     file?: File,
-    status?: { completed?: boolean, fileSize?: number, chunkIndex?: number, totalChunks?: number },
+    fileStatus?: { completed?: boolean, fileSize?: number, chunkIndex?: number, totalChunks?: number },
   }) {
     this._id = elementInfo._id ?? `template-${elementInfo.type}`;
     this.ownerId = elementInfo.ownerId;
@@ -155,7 +199,7 @@ export class ElementInfoModel {
     this.lastUpdatedAt = elementInfo.lastUpdatedAt ?? new Date(Date.now());
     this.createdAt = elementInfo.createdAt ?? new Date(Date.now());
     this.file = elementInfo.file;
-    this.status = elementInfo.status;
+    this.fileStatus = elementInfo.fileStatus;
 
     if (elementInfo.value) {
       this.value = elementInfo.value;

@@ -10,6 +10,7 @@ type ProgressSpinnerMode = 'determinate' | 'indeterminate';
   styleUrl: './wait-spinner.css'
 })
 export class WaitSpinner {
-  value = input<number>(0);
-  mode = computed(()=>this.value() > 0 ? "determinate" : "indeterminate");
+  readonly value = input<number>(0);
+  readonly diameter = input<number>(100);
+  mode = computed(() => this.value() > 0 ? "determinate" : "indeterminate");
 }

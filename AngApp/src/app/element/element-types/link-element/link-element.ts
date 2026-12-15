@@ -5,9 +5,10 @@ import { MatIcon } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { EditTextarea, EditTextareaDataModel, EditTextareaResultModel } from '../../../shared/dialogs/edit-textarea/edit-textarea';
 import { EditInputText, EditInputTextDataModel, EditInputTextResultModel } from '../../../shared/dialogs/edit-input-text/edit-input-text';
+import { MatTooltip } from '@angular/material/tooltip';
 
 @Component({
-  imports: [MatIcon, MatButton],
+  imports: [MatIcon, MatButton, MatTooltip],
   selector: 'app-link-element',
   styleUrl: './link-element.css',
   templateUrl: './link-element.html',

@@ -75,17 +75,17 @@ export class ElementService {
             ).pipe(
                 map(res => {
                     elmntInfo._id = res._id;// valid id
-                    elmntInfo.status = { completed: true };
+                    //elmntInfo.status = { completed: true };
                     return elmntInfo;
                 }),
             );
         }
     }
-    private submitFile(newElementInfo: ElementInfoModel, file: File) {
+    submitFile(newElementInfo: ElementInfoModel, file: File, chunkIndexStart: number = 0) {
         const totalChunks = Math.ceil(file.size / this.CHUNK_SIZE);
         //const uploadId = crypto.randomUUID(); // Unique ID to group chunks on the server
 
-        return range(0, totalChunks).pipe(
+        return range(chunkIndexStart, totalChunks).pipe(
             concatMap(chunkIndex => {
                 const start = chunkIndex * this.CHUNK_SIZE;
                 const end = Math.min(start + this.CHUNK_SIZE, file.size);
@@ -108,7 +108,7 @@ export class ElementService {
                     "/api/Storage/SubmitElementFile", formData
                 ).pipe(
                     map((res) => {
-                        newElementInfo.status = { ...res, totalChunks: totalChunks };
+                        newElementInfo.fileStatus = { ...res, totalChunks: totalChunks };
                         //return new ElementInfoModel(newElementInfo);
                         return newElementInfo;
                     }),

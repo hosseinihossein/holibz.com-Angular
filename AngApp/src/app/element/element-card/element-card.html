@@ -2,16 +2,18 @@
     <mat-card-header [style.paddingTop.px]="editMode() ? 16 : 0" [style.paddingBottom.px]="editMode() ? 16 : 0">
         @if(status()){
         @if(status() === 'saved'){
-        <mat-icon style="color: var(--mat-sys-primary);">cloud_done</mat-icon>
+        <mat-icon style="color: var(--mat-sys-primary);" matTooltip="Sync with cloud">cloud_done</mat-icon>
         }
         @if(status() === 'waiting'){
-        <app-wait-spinner></app-wait-spinner>
+        <app-wait-spinner [diameter]="24" matTooltip="Waiting"></app-wait-spinner>
         }
         @if(status() === 'saving' && progress()){
-        <app-wait-spinner [value]="progress()"></app-wait-spinner>
+        <app-wait-spinner [value]="progress()" [diameter]="24" matTooltip="Saving"></app-wait-spinner>
         }
         @if(status() === 'failed'){
-        <mat-icon style="color: var(--mat-sys-error);">sync_problem</mat-icon>
+        <button matIconButton id="failedBtn" (click)="trySubmitFileAgain()" matTooltip="Try saving again">
+            <mat-icon style="color: var(--mat-sys-error);">sync_problem</mat-icon>
+        </button>
         }
         }
         @if(editMode()){
@@ -98,14 +100,14 @@
     </mat-card-content>
     @if(editMode()){
     <mat-card-actions align="end">
-        <button matButton="" (click)="this.childElement()?.edit()">
+        <button matButton="" (click)="this.childElement()?.edit()" [disabled]="disableEditBtns()">
             <mat-icon>edit</mat-icon>
-            Edit
+            {{editBtnName()}}
         </button>
         @if(fileEditable()){
-        <button matButton="" (click)="this.childElement()?.chooseFile();">
-            <mat-icon>edit</mat-icon>
-            Choose File
+        <button matButton="" (click)="this.childElement()?.chooseFile();" [disabled]="disableEditBtns()">
+            <!--mat-icon>edit</mat-icon-->
+            {{chooseFileBtnName()}}
         </button>
         }
     </mat-card-actions>

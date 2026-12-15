@@ -6,9 +6,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { GetFile, GetFile_DataModel, GetFile_ResultModel } from '../../../shared/dialogs/get-file/get-file';
 import { EditInputText, EditInputTextDataModel, EditInputTextResultModel } from '../../../shared/dialogs/edit-input-text/edit-input-text';
 import { ElementService } from '../../element-service';
+import { MatTooltip } from '@angular/material/tooltip';
 
 @Component({
-  imports: [MatIcon, MatFabButton],
+  imports: [MatIcon, MatFabButton, MatTooltip],
   selector: 'app-file-element',
   styleUrl: './file-element.css',
   templateUrl: './file-element.html',
