@@ -31,6 +31,9 @@ import { DocumentPageSharedService } from './document-page-shared-service';
   selector: 'app-document-page',
   styleUrl: './document-page.css',
   templateUrl: './document-page.html',
+  host: {
+    '(window:beforeunload)': 'unloadNotification($event)'
+  }
 })
 export class DocumentPage implements OnDestroy {
   readonly docService = inject(DocumentService);
@@ -85,13 +88,13 @@ export class DocumentPage implements OnDestroy {
     this.profileService.getAvatarUrl(this.otherOwnerAvatarUrl.value())
   );
 
-  private readonly elementInfoModelsResource = httpResource<ElementInfoModel[]>(() =>
+  /*private readonly elementInfoModelsResource = httpResource<ElementInfoModel[]>(() =>
     this.docId() ?
       this.elementService.GetElementInfoModelsOfDoc_Url + this.docId() :
       undefined
-  );
+  );*/
   readonly elementInfoModels = linkedSignal<ElementInfoModel[]>(() =>
-    this.elementInfoModelsResource.value() ?? []
+    this.sharedService.elementInfoModelsResource.value() ?? []
   );
 
   //readonly editMode = signal(false);
@@ -103,7 +106,7 @@ export class DocumentPage implements OnDestroy {
     this.docCardInfo.value() ? false : true
   );
   readonly waitSpinnerForElements = linkedSignal(() =>
-    this.elementInfoModelsResource.value() ? false : true
+    this.sharedService.elementInfoModelsResource.value() ? false : true
   );
 
   constructor() {
@@ -128,6 +131,15 @@ export class DocumentPage implements OnDestroy {
     this.sharedService.reset();
   }
 
+  unloadNotification($event: BeforeUnloadEvent): void {
+    if (this.sharedService.saveNeeded()) {
+      // Standard way to trigger the browser's confirmation dialog
+      $event.preventDefault();
+
+      // Required for legacy browser support (e.g., older Chrome/Edge)
+      $event.returnValue = '';
+    }
+  }
 
   saveChanges() {
     this.elementList().saveChanges();
@@ -142,7 +154,7 @@ export class DocumentPage implements OnDestroy {
     }).afterClosed().subscribe(result => {
       if (result?.confirmed) {
         //this.elementInfoModels.set([...this.elementInfoModels()]);
-        this.elementInfoModelsResource.reload();
+        this.sharedService.elementInfoModelsResource.reload();
         this.sharedService.saveNeeded.set(false);
       }
     });

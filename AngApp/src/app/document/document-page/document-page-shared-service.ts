@@ -1,7 +1,11 @@
-import { linkedSignal, output, Service, signal } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+import { inject, linkedSignal, output, Service, signal } from '@angular/core';
+import { ElementInfoModel } from '../../element/element-card/element-card';
+import { ElementService } from '../../element/element-service';
 
 @Service()
 export class DocumentPageSharedService {
+    readonly elementService = inject(ElementService);
 
     readonly docId = signal<string | null | undefined>(null);
     readonly isMine = signal<boolean | undefined>(false);
@@ -16,6 +20,12 @@ export class DocumentPageSharedService {
 
     readonly saveChanges = signal(false);
     readonly cancelChanges = signal(false);
+
+    readonly elementInfoModelsResource = httpResource<ElementInfoModel[]>(() =>
+        this.docId() ?
+            this.elementService.GetElementInfoModelsOfDoc_Url + this.docId() :
+            undefined
+    );
 
     constructor() { }
 

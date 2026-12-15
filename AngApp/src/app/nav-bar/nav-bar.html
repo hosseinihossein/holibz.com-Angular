@@ -8,22 +8,25 @@
     @if(docPageSharedService.isMine()){
     @if(docPageSharedService.editMode()){
     @if(docPageSharedService.saveNeeded()){
-    <button matIconButton class="middleBtn" matTooltip="Save" (click)="docPageSharedService.saveChanges.set(true)">
+    <button matIconButton class="middleBtn" matTooltip="Save" (click)="docPageSharedService.saveChanges.set(true)"
+        style="color: var(--mat-sys-primary);">
         <mat-icon>cloud_upload</mat-icon>
     </button>
-    <button matIconButton class="middleBtn" matTooltip="Cancel" (click)="docPageSharedService.cancelChanges.set(true)">
+    <button matIconButton class="middleBtn" matTooltip="Cancel" (click)="docPageSharedService.cancelChanges.set(true)"
+        style="color: var(--mat-sys-error);">
         <mat-icon>cancel</mat-icon>
     </button>
     }
     @else{
-    <button matIconButton class="middleBtn" matTooltip="Ok" (click)="docPageSharedService.editMode.update(v=>!v)">
+    <button matIconButton class="middleBtn" matTooltip="Ok" (click)="docPageSharedService.editMode.update(v=>!v)"
+        style="color: var(--mat-sys-primary);">
         <mat-icon>check_circle</mat-icon>
     </button>
     }
     }
     @else{
     <button matIconButton class="middleBtn" matTooltip="Edit Contents"
-        (click)="docPageSharedService.editMode.update(v=>!v)">
+        (click)="docPageSharedService.editMode.update(v=>!v)" style="color: var(--mat-sys-primary);">
         <mat-icon>edit_document</mat-icon>
     </button>
     }
