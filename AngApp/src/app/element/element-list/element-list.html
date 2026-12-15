@@ -5,7 +5,7 @@
         <button matMiniFab class="left-panel-btn" (click)="leftPanelOpen.update(v=>!v)" matTooltip="Close left panel">
             <mat-icon>left_panel_close</mat-icon>
         </button>
-        @if(editMode()){
+        @if(parentDocSharedService.editMode()){
         <h3 style="text-align: center;">Elements</h3>
         <div cdkDropList [cdkDropListData]="templateElementInfoModels" [cdkDropListConnectedTo]="[elementsList()!]"
             cdkDropListSortingDisabled cdkDropListHasAnchor class="element-list">
@@ -55,14 +55,12 @@
         <!-- Document Introduction -->
         <ng-content />
 
-        @if(editMode()){
+        @if(parentDocSharedService.editMode()){
         <div cdkDropList #elementsListBox="cdkDropList" [cdkDropListData]="sortedElementInfoModels()"
             (cdkDropListDropped)="drop($event)" class="element-list" style="padding-bottom: 250px;">
             @for(elmntInfo of sortedElementInfoModels(); track elmntInfo._id){
             <div cdkDrag class="element-box">
-                <app-element-card [id]="elmntInfo._id" [elementInfo]="elmntInfo" [editMode]="editMode()"
-                    [saveNeeded]="saveNeeded()" [overallStatus]="overallStatus()" (delete)="deleteElement(elmntInfo)"
-                    (edited)="editElement()">
+                <app-element-card [id]="elmntInfo._id" [elementInfo]="elmntInfo" (delete)="deleteElement(elmntInfo)">
                 </app-element-card>
             </div>
             }
@@ -71,7 +69,7 @@
         @else {
         <div class="element-list">
             @for(elmntInfo of sortedElementInfoModels(); track elmntInfo._id){
-            <app-element-card [id]="elmntInfo._id" [elementInfo]="elmntInfo" [editMode]="editMode()">
+            <app-element-card [id]="elmntInfo._id" [elementInfo]="elmntInfo">
             </app-element-card>
             }
         </div>

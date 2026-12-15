@@ -1,11 +1,12 @@
 import { Component, computed, input } from '@angular/core';
+import { MatBadge } from '@angular/material/badge';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 type ProgressSpinnerMode = 'determinate' | 'indeterminate';
 
 @Component({
   selector: 'app-wait-spinner',
-  imports: [MatProgressSpinner],
+  imports: [MatProgressSpinner, MatBadge],
   templateUrl: './wait-spinner.html',
   styleUrl: './wait-spinner.css'
 })

@@ -1,6 +1,6 @@
 import { NgOptimizedImage } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { Component, computed, effect, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, OnDestroy, signal, viewChild } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCard, MatCardHeader, MatCardTitle, MatCardSubtitle, MatCardContent, MatCardActions } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
@@ -20,6 +20,7 @@ import { ElementInfoModel } from '../../element/element-card/element-card';
 import { ElementService } from '../../element/element-service';
 import { UserProfileInfo } from '../../user-account/profile/profile';
 import { WaitSpinner } from '../../shared/components/wait-spinner/wait-spinner';
+import { DocumentPageSharedService } from './document-page-shared-service';
 
 @Component({
   imports: [
@@ -31,13 +32,14 @@ import { WaitSpinner } from '../../shared/components/wait-spinner/wait-spinner';
   styleUrl: './document-page.css',
   templateUrl: './document-page.html',
 })
-export class DocumentPage {
+export class DocumentPage implements OnDestroy {
   readonly docService = inject(DocumentService);
   readonly identityService = inject(IdentityService);
   readonly profileService = inject(ProfileService);
   readonly activatedRoute = inject(ActivatedRoute);
   readonly dialog = inject(MatDialog);
   readonly elementService = inject(ElementService);
+  readonly sharedService = inject(DocumentPageSharedService);
 
   private params = toSignal(this.activatedRoute.paramMap);
   readonly docId = computed(() => this.params()?.get("docId"));
@@ -92,8 +94,8 @@ export class DocumentPage {
     this.elementInfoModelsResource.value() ?? []
   );
 
-  readonly editMode = signal(false);
-  readonly saveNeeded = signal(false);
+  //readonly editMode = signal(false);
+  //readonly saveNeeded = signal(false);
 
   readonly elementList = viewChild.required<ElementList>(ElementList);
 
@@ -104,7 +106,28 @@ export class DocumentPage {
     this.elementInfoModelsResource.value() ? false : true
   );
 
-  constructor() { }
+  constructor() {
+    effect(() => {
+      this.sharedService.docId.set(this.docId());
+      this.sharedService.isMine.set(this.isMine());
+    });
+    effect(() => {
+      if (this.sharedService.saveChanges()) {
+        this.sharedService.saveChanges.set(false);
+        this.saveChanges();
+      }
+    });
+    effect(() => {
+      if (this.sharedService.cancelChanges()) {
+        this.sharedService.cancelChanges.set(false);
+        this.cancelChanges();
+      }
+    });
+  }
+  ngOnDestroy(): void {
+    this.sharedService.reset();
+  }
+
 
   saveChanges() {
     this.elementList().saveChanges();
@@ -120,7 +143,7 @@ export class DocumentPage {
       if (result?.confirmed) {
         //this.elementInfoModels.set([...this.elementInfoModels()]);
         this.elementInfoModelsResource.reload();
-        this.saveNeeded.set(false);
+        this.sharedService.saveNeeded.set(false);
       }
     });
   }

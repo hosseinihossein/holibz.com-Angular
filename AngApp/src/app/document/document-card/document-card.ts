@@ -15,7 +15,7 @@ import { UserProfileInfo } from '../../user-account/profile/profile';
 
 @Component({
   imports: [MatCard, MatCardHeader, MatCardSubtitle, MatCardContent, MatCardActions,
-    MatButton, MatIconButton, MatIcon, MatTooltip, NgOptimizedImage, RouterLink, CardTag, MatMenu,
+    MatButton, MatIconButton, MatIcon, NgOptimizedImage, RouterLink, CardTag, MatMenu,
     MatMenuItem, MatMenuTrigger
   ],
   selector: 'app-document-card',

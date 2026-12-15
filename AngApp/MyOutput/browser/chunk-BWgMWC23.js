@@ -1,0 +1,1 @@
+import{Et as Vl,Nn as jl,Sn as fw,mn as eb}from"./chunk-BK3P4yzn.js";var o=class e{static ɵfac=function(t){return new(t||e)};static ɵcmp=fw({type:e,selectors:[[`app-setting`]],decls:2,vars:0,template:function(t,p){t&1&&(jl(0,`p`),eb(1,`setting works!`),Vl())},encapsulation:2})};export{o as Setting};

@@ -13,6 +13,7 @@ import { ElementService } from '../element-service';
 import { catchError, concat, concatMap, delay, finalize, from, map, Observable, of, tap, toArray } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { DocumentPageSharedService } from '../../document/document-page/document-page-shared-service';
 
 @Component({
   imports: [MatSidenavContainer, MatSidenav, MatSidenavContent, CdkDrag, CdkDropList, MatFabButton,
@@ -26,8 +27,8 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class ElementList implements OnInit, AfterViewInit {
   readonly infoModels = input<ElementInfoModel[]>([]);
-  readonly editMode = input(false);
-  readonly saveNeeded = model<boolean>(false);
+  //readonly editMode = input(false);
+  //readonly saveNeeded = model<boolean>(false);
 
   readonly viewportScroller = inject(ViewportScroller);
   readonly document = inject(DOCUMENT);
@@ -36,12 +37,13 @@ export class ElementList implements OnInit, AfterViewInit {
   readonly dialog = inject(MatDialog);
   readonly elementService = inject(ElementService);
   readonly activatedRoute = inject(ActivatedRoute);
+  readonly parentDocSharedService = inject(DocumentPageSharedService);
 
-  private params = toSignal(this.activatedRoute.paramMap);
-  readonly parentDocumentId = computed(() => this.params()?.get("docId"));
+  //private params = toSignal(this.activatedRoute.paramMap);
+  //readonly parentDocumentId = computed(() => this.params()?.get("docId"));
   readonly templateElementInfoModels = computed<ElementInfoModel[]>(() => {
-    if (this.parentDocumentId()) {
-      return ElementTypes.map(t => new ElementInfoModel({ type: t, parentDocumentId: this.parentDocumentId()!, ownerId: this.identitySerice.myIdentityInfo.value()?.id }));
+    if (this.parentDocSharedService.docId()) {
+      return ElementTypes.map(t => new ElementInfoModel({ type: t, parentDocumentId: this.parentDocSharedService.docId()!, ownerId: this.identitySerice.myIdentityInfo.value()?.id }));
     }
     return [];
   });
@@ -56,11 +58,11 @@ export class ElementList implements OnInit, AfterViewInit {
   readonly leftPanelOpen = signal(true);
   readonly rightPanelOpen = signal(true);
   readonly deletedElementIds = signal<string[]>([]);
-  readonly overallStatus = linkedSignal<'waiting' | 'saved' | null>(() => {
+  /*readonly overallStatus = linkedSignal<'waiting' | 'saved' | null>(() => {
     if (!this.editMode()) return null;
     if (this.saveNeeded()) return null;
     return 'saved';
-  });
+  });*/
 
   readonly elementsList = viewChild("elementsListBox", { read: CdkDropList<ElementInfoModel[]> });
   readonly elementCards = viewChildren(ElementCard);
@@ -69,7 +71,7 @@ export class ElementList implements OnInit, AfterViewInit {
     // afterRenderEffect only runs in the browser after the DOM is ready (SSR-safe)
     afterRenderEffect({
       read: (onCleanup) => {
-        this.editMode();// only for lock
+        this.parentDocSharedService.editMode();// only for lock
         const headings = this.sortedHeadings();
         if (!headings.length) return;
 
@@ -155,10 +157,7 @@ export class ElementList implements OnInit, AfterViewInit {
       })
     );
 
-    //console.log("new list after drop: " + JSON.stringify(this.sortedElementInfoModels()));
-
-    this.saveNeeded.set(true);
-    //this.status.set(null);
+    this.parentDocSharedService.saveNeeded.set(true);
   }
 
   /*getElementTemplateInfoModel(elmntType: string): ElementInfoModel {
@@ -384,7 +383,7 @@ export class ElementList implements OnInit, AfterViewInit {
 
         if (!elmntInfo._id.startsWith("template-")) {
           this.deletedElementIds().push(elmntInfo._id);
-          this.saveNeeded.set(true);
+          this.parentDocSharedService.saveNeeded.set(true);
           //this.status.set(null);
           //console.log("An element set to be deleted. id: " + elmntInfo._id);
         }
@@ -392,16 +391,16 @@ export class ElementList implements OnInit, AfterViewInit {
     });
   }
 
-  editElement(/*elmntInfo: ElementInfoModel*/) {
+  //editElement(elmntInfo: ElementInfoModel) {
+  /*editElement() {
     //const updatedList = [...this.sortedElementInfoModels()];
     // 1. edit
     //updatedList.splice(elmntInfo.order, 1, new ElementInfoModel(elmntInfo));
     // 2. Push the new array reference into your writable signal
     //this.sortedElementInfoModels.set(updatedList);
 
-    this.saveNeeded.set(true);
-    //this.status.set(null);
-  }
+    this.parentDocSharedService.saveNeeded.set(true);
+  }*/
 
   /*saveChanges() {
     const elementInfoModels = this.sortedElementInfoModels();
@@ -494,7 +493,7 @@ export class ElementList implements OnInit, AfterViewInit {
   }*/
 
   saveChanges() {
-    this.overallStatus.set('waiting');
+    this.parentDocSharedService.overallStatus.set('waiting');
 
     let completelySaved = true;
 
@@ -534,7 +533,7 @@ export class ElementList implements OnInit, AfterViewInit {
         // Runs once after BOTH saveElements$ and deleteElements$ completely finished
         console.log("elements after save: " + JSON.stringify(this.sortedElementInfoModels(), null, 2));
         if (completelySaved) {
-          this.saveNeeded.set(false);
+          this.parentDocSharedService.saveNeeded.set(false);
         }
       })
     ).subscribe();

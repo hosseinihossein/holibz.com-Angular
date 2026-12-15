@@ -1,18 +1,41 @@
 <mat-toolbar [class.shadow]="displayShadow()">
-    <a matButton [routerLink]="['/']" matTooltip="Home" style="padding: 12px 0 0 0;overflow: hidden;">
-        <!--mat-icon>home</mat-icon-->
+    <a matButton [routerLink]="['/']" matTooltip="Holibz" style="padding: 12px 0 0 0;overflow: hidden;">
         <img [ngSrc]="logoImgSrc()" width="52" height="40" alt="HoLibz Logo">
     </a>
 
     <span class="full-spacer"></span>
 
+    @if(docPageSharedService.isMine()){
+    @if(docPageSharedService.editMode()){
+    @if(docPageSharedService.saveNeeded()){
+    <button matIconButton class="middleBtn" matTooltip="Save" (click)="docPageSharedService.saveChanges.set(true)">
+        <mat-icon>cloud_upload</mat-icon>
+    </button>
+    <button matIconButton class="middleBtn" matTooltip="Cancel" (click)="docPageSharedService.cancelChanges.set(true)">
+        <mat-icon>cancel</mat-icon>
+    </button>
+    }
+    @else{
+    <button matIconButton class="middleBtn" matTooltip="Ok" (click)="docPageSharedService.editMode.update(v=>!v)">
+        <mat-icon>check_circle</mat-icon>
+    </button>
+    }
+    }
+    @else{
+    <button matIconButton class="middleBtn" matTooltip="Edit Contents"
+        (click)="docPageSharedService.editMode.update(v=>!v)">
+        <mat-icon>edit_document</mat-icon>
+    </button>
+    }
+    }
+
     @if(sharedConfigs.colorScheme() === "light") {
-    <button matIconButton class="lightDarkBtn" matTooltip="Light Mode" (click)="sharedConfigs.toggleColorScheme()">
+    <button matIconButton class="middleBtn" matTooltip="Light Mode" (click)="sharedConfigs.toggleColorScheme()">
         <mat-icon>light_mode</mat-icon>
     </button>
     }
     @else {
-    <button matIconButton class="lightDarkBtn" matTooltip="Dark Mode" (click)="sharedConfigs.toggleColorScheme()">
+    <button matIconButton class="middleBtn" matTooltip="Dark Mode" (click)="sharedConfigs.toggleColorScheme()">
         <mat-icon>dark_mode</mat-icon>
     </button>
     }

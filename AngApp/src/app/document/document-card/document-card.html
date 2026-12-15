@@ -2,7 +2,7 @@
     (mouseleave)="outlineCard()">
     <app-card-tag iconName="book_2" tagName="Document"></app-card-tag>
     @if(isMine()){
-    <button matIconButton [matMenuTriggerFor]="moreMenu" id="more-btn" matTooltip="More settings">
+    <button matIconButton [matMenuTriggerFor]="moreMenu" id="more-btn">
         <mat-icon>more_horiz</mat-icon>
     </button>
     <mat-menu #moreMenu>

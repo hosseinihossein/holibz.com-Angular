@@ -1,5 +1,6 @@
-<mat-card appearance="outlined" [class.showBorder]="editMode()||moreMenuOpened()">
-    <mat-card-header [style.paddingTop.px]="editMode() ? 16 : 0" [style.paddingBottom.px]="editMode() ? 16 : 0">
+<mat-card appearance="outlined" [class.showBorder]="parentDocSharedService.editMode()||moreMenuOpened()">
+    <mat-card-header [style.paddingTop.px]="parentDocSharedService.editMode() ? 16 : 0"
+        [style.paddingBottom.px]="parentDocSharedService.editMode() ? 16 : 0">
         @if(status()){
         @if(status() === 'saved'){
         <mat-icon style="color: var(--mat-sys-primary);" matTooltip="Sync with cloud">cloud_done</mat-icon>
@@ -16,7 +17,7 @@
         </button>
         }
         }
-        @if(editMode()){
+        @if(parentDocSharedService.editMode()){
         <button matIconButton class="dragBtn" cdkDragHandle>
             <mat-icon>drag_pan</mat-icon>
         </button>
@@ -34,7 +35,7 @@
                 <mat-icon>info</mat-icon>
                 Info
             </button>
-            @if(editMode()){
+            @if(parentDocSharedService.editMode()){
             <button mat-menu-item (click)="delete.emit()">
                 <mat-icon>delete</mat-icon>
                 Delete
@@ -45,60 +46,73 @@
     <mat-card-content>
         @switch (elementInfo().type) {
         @case("h1"){
-        <app-h1-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
+        <app-h1-element #childElement [elementInfo]="elementInfo()"
+            (edited)="parentDocSharedService.saveNeeded.set(true)">
         </app-h1-element>
         }
         @case("h2"){
-        <app-h2-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
+        <app-h2-element #childElement [elementInfo]="elementInfo()"
+            (edited)="parentDocSharedService.saveNeeded.set(true)">
         </app-h2-element>
         }
         @case("p"){
-        <app-p-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
+        <app-p-element #childElement [elementInfo]="elementInfo()"
+            (edited)="parentDocSharedService.saveNeeded.set(true)">
         </app-p-element>
         }
         @case("img"){
-        <app-img-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
+        <app-img-element #childElement [elementInfo]="elementInfo()"
+            (edited)="parentDocSharedService.saveNeeded.set(true)">
         </app-img-element>
         }
         @case("code"){
-        <app-code-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
+        <app-code-element #childElement [elementInfo]="elementInfo()"
+            (edited)="parentDocSharedService.saveNeeded.set(true)">
         </app-code-element>
         }
         @case("file"){
-        <app-file-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
+        <app-file-element #childElement [elementInfo]="elementInfo()"
+            (edited)="parentDocSharedService.saveNeeded.set(true)">
         </app-file-element>
         }
         @case("link"){
-        <app-link-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
+        <app-link-element #childElement [elementInfo]="elementInfo()"
+            (edited)="parentDocSharedService.saveNeeded.set(true)">
         </app-link-element>
         }
         @case("video"){
-        <app-video-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
+        <app-video-element #childElement [elementInfo]="elementInfo()"
+            (edited)="parentDocSharedService.saveNeeded.set(true)">
         </app-video-element>
         }
         @case("voice"){
-        <app-voice-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
+        <app-voice-element #childElement [elementInfo]="elementInfo()"
+            (edited)="parentDocSharedService.saveNeeded.set(true)">
         </app-voice-element>
         }
         @case("youtube"){
-        <app-youtube-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
+        <app-youtube-element #childElement [elementInfo]="elementInfo()"
+            (edited)="parentDocSharedService.saveNeeded.set(true)">
         </app-youtube-element>
         }
         @case("tab"){
-        <app-tab-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
+        <app-tab-element #childElement [elementInfo]="elementInfo()"
+            (edited)="parentDocSharedService.saveNeeded.set(true)">
         </app-tab-element>
         }
         @case("table"){
-        <app-table-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
+        <app-table-element #childElement [elementInfo]="elementInfo()"
+            (edited)="parentDocSharedService.saveNeeded.set(true)">
         </app-table-element>
         }
         @case("handdraw"){
-        <app-handdraw-element #childElement [elementInfo]="elementInfo()" (edited)="edited.emit()">
+        <app-handdraw-element #childElement [elementInfo]="elementInfo()"
+            (edited)="parentDocSharedService.saveNeeded.set(true)">
         </app-handdraw-element>
         }
         }
     </mat-card-content>
-    @if(editMode()){
+    @if(parentDocSharedService.editMode()){
     <mat-card-actions align="end">
         <button matButton="" (click)="this.childElement()?.edit()" [disabled]="disableEditBtns()">
             <mat-icon>edit</mat-icon>

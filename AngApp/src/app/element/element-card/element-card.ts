@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, inject, input, InputSignal, linkedSignal, model, output, OutputEmitterRef, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, input, InputSignal, linkedSignal, output, OutputEmitterRef, signal, viewChild } from '@angular/core';
 import { MatIconButton, MatButton } from '@angular/material/button';
 import { MatCard, MatCardActions, MatCardContent, MatCardHeader } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
@@ -18,9 +18,10 @@ import { VoiceElement } from '../element-types/voice-element/voice-element';
 import { YoutubeElement } from '../element-types/youtube-element/youtube-element';
 import { Element_ChangesModel, ElementService } from '../element-service';
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
-import { catchError, concatMap, delay, map, Observable, of, tap } from 'rxjs';
+import { catchError, concatMap, map, Observable, of } from 'rxjs';
 import { WaitSpinner } from '../../shared/components/wait-spinner/wait-spinner';
 import { MatTooltip } from '@angular/material/tooltip';
+import { DocumentPageSharedService } from '../../document/document-page/document-page-shared-service';
 
 @Component({
   imports: [MatCard, MatCardHeader, MatCardContent, MatIconButton, MatIcon, MatMenu, MatMenuItem,
@@ -33,20 +34,21 @@ import { MatTooltip } from '@angular/material/tooltip';
 })
 export class ElementCard {
   readonly elementInfo = input.required<ElementInfoModel>();
-  readonly editMode = input<boolean>(false);
-  readonly saveNeeded = input<boolean>(false);
-  readonly overallStatus = input<'waiting' | 'saved' | null>(null);
+  //readonly editMode = input<boolean>(false);
+  //readonly saveNeeded = input<boolean>(false);
+  //readonly overallStatus = input<'waiting' | 'saved' | null>(null);
   readonly delete = output();
-  readonly edited = output();
+  //readonly edited = output();
 
   readonly elementRef = inject(ElementRef);
   readonly elementService = inject(ElementService);
+  readonly parentDocSharedService = inject(DocumentPageSharedService);
 
   readonly isNewTemplate = computed(() => this.elementInfo()._id.startsWith("template-") ? true : false);
   readonly isIdUpdated = computed(() => this.elementInfo()._id.indexOf("_") >= 0 ? true : false);
 
   readonly moreMenuOpened = signal(false);
-  readonly status = linkedSignal<'waiting' | 'saving' | 'saved' | 'failed' | null>(() => this.overallStatus());
+  readonly status = linkedSignal<'waiting' | 'saving' | 'saved' | 'failed' | null>(() => this.parentDocSharedService.overallStatus());
   readonly progress = signal(0);
   readonly editBtnName = computed<string>(() =>
     FileElementTypes.includes(this.elementInfo().type) || this.elementInfo().type === 'link' ?
@@ -73,7 +75,7 @@ export class ElementCard {
   );
 
   readonly childElement = viewChild<BaseElement>("childElement");
-  readonly fileEditable = computed(() => {
+  readonly fileEditable = linkedSignal(() => {
     if (FileElementTypes.includes(this.elementInfo().type) &&
       this.elementInfo()._id.startsWith("template-")) {
       return true;
@@ -86,9 +88,9 @@ export class ElementCard {
   save(): Observable<boolean> {
     this.status.set('saving');
     if (this.elementInfo()._id.startsWith("template-")) {
-      //console.log("Submitting new element: " + JSON.stringify(this.elementInfo(), null, 2));
       return this.elementService.submitNewElement(this.elementInfo()).pipe(
         map(() => {
+          this.fileEditable.set(false);
           if (this.elementInfo().fileStatus) {
             if (this.elementInfo().fileStatus!.completed) {
               this.status.set('saved');
@@ -96,11 +98,13 @@ export class ElementCard {
             else if (this.elementInfo().fileStatus!.chunkIndex && this.elementInfo().fileStatus!.totalChunks) {
               this.progress.set(Math.ceil(((this.elementInfo().fileStatus!.chunkIndex! + 1) / this.elementInfo().fileStatus!.totalChunks!) * 100));
             }
+            else {
+              this.progress.set(1);
+            }
           }
           else {
             this.status.set('saved');
           }
-          //console.log("Element submitted successfully!");
           return true;
         }),
         catchError(err => {
@@ -111,28 +115,22 @@ export class ElementCard {
       );
     }
 
-    //console.log("Submitting element changes: " + JSON.stringify(this.elementInfo(), null, 2));
     return this.elementService.getElementInfo(this.elementInfo()._id).pipe(
       concatMap(serverInfo => {
         const changes = serverInfo.getDifferencesOfOther(this.elementInfo());
         if (changes) {
           return this.elementService.submitElementChanges(changes).pipe(
             map(() => {
-              //this.elementInfo().status = { completed: true };
               this.status.set('saved');
-              //console.log("Element changed successfully!");
               return true;
             })
           );
         }
 
-        //this.elementInfo().status = { completed: true };
         this.status.set('saved');
-        //console.log("Element remained intact.");
         return of(true);
       }),
       catchError(err => {
-        //this.elementInfo().status = { completed: false };
         this.status.set('failed');
         console.error(`Failed to submit changes for element with ID ${this.elementInfo()._id}:`, err);
         return of(false);

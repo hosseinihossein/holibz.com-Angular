@@ -1,4 +1,4 @@
-<app-element-list [editMode]="editMode()" [infoModels]="elementInfoModels()" [(saveNeeded)]="saveNeeded">
+<app-element-list [infoModels]="elementInfoModels()">
     <mat-card appearance="outlined" id="Introduction">
         <app-card-tag iconName="menu_book" tagName="Document"></app-card-tag>
         @if(waitSpinnerForDocIntro()){
@@ -49,20 +49,26 @@
 
         <mat-card-actions align="end">
             @if(isMine()){
-            @if(editMode()){
-            @if(saveNeeded()){
+            @if(sharedService.editMode()){
+            @if(sharedService.saveNeeded()){
             <button matButton="filled" (click)="saveChanges()">
                 <mat-icon>cloud_upload</mat-icon>
                 Save
             </button>
-            <button matButton="tonal" (click)="cancelChanges()">Cancel</button>
+            <button matButton="tonal" (click)="cancelChanges()">
+                <mat-icon>cancel</mat-icon>
+                Cancel
+            </button>
             }
             @else{
-            <button matButton="tonal" (click)="editMode.update(v=>!v)">Ok</button>
+            <button matButton="tonal" (click)="sharedService.editMode.update(v=>!v)">
+                <mat-icon>check_circle</mat-icon>
+                Ok
+            </button>
             }
             }
             @else{
-            <button matButton="outlined" (click)="editMode.update(v=>!v)">
+            <button matButton="outlined" (click)="sharedService.editMode.update(v=>!v)">
                 <mat-icon>edit_document</mat-icon>
                 Edit Contents
             </button>

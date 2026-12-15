@@ -60,6 +60,7 @@ export class ElementService {
                     if (res.value) {
                         elmntInfo.value = res.value;// valid file name if type is file
                     }
+                    elmntInfo.fileStatus = { completed: false };
                     return elmntInfo;
                 }),
                 concatMap(newElementInfo => {
@@ -81,6 +82,7 @@ export class ElementService {
             );
         }
     }
+
     submitFile(newElementInfo: ElementInfoModel, file: File, chunkIndexStart: number = 0) {
         const totalChunks = Math.ceil(file.size / this.CHUNK_SIZE);
         //const uploadId = crypto.randomUUID(); // Unique ID to group chunks on the server

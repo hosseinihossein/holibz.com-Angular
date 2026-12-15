@@ -1,5 +1,3 @@
-<mat-spinner [mode]="mode()" [value]="value()" [diameter]="diameter()">
-    <!--@if(mode() === "determinate"){
-    <span>{{value()}}</span>
-    }-->
+<mat-spinner [mode]="mode()" [value]="value()" [diameter]="diameter()" [matBadgeHidden]="value() === 0"
+    [matBadge]="value()+'%'" matBadgePosition="below">
 </mat-spinner>
