@@ -5,7 +5,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { ConfirmOperation, ConfirmOperationDataModel, ConfirmOperationResultModel } from '../../shared/dialogs/confirm-operation/confirm-operation';
 import { map } from 'rxjs';
 
-export const unsavedChangesGuard: CanDeactivateFn<DocumentPageSharedService> = (sharedService) => {
+export const unsavedChangesGuard: CanDeactivateFn<unknown> = () => {
+  const sharedService = inject(DocumentPageSharedService);
   if (sharedService.saveNeeded()) {
     // Here you CAN use a custom Angular Material modal instead of window.confirm()
     //return window.confirm('You have unsaved changes. Do you really want to leave?');
@@ -13,7 +14,7 @@ export const unsavedChangesGuard: CanDeactivateFn<DocumentPageSharedService> = (
     return dialog.open<ConfirmOperation, ConfirmOperationDataModel, ConfirmOperationResultModel>(
       ConfirmOperation, {
       data: {
-        operation: "Cancel The Changes",
+        operation: "Leave the page without saving changes",
         itemName: "This will discard the recent changes!",
       }
     }).afterClosed().pipe(
