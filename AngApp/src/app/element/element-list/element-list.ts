@@ -26,7 +26,7 @@ import { DocumentPageSharedService } from '../../document/document-page/document
   }
 })
 export class ElementList implements OnInit, AfterViewInit {
-  readonly infoModels = input<ElementInfoModel[]>([]);
+  //readonly infoModels = input<ElementInfoModel[]>([]);
   //readonly editMode = input(false);
   //readonly saveNeeded = model<boolean>(false);
 
@@ -39,6 +39,9 @@ export class ElementList implements OnInit, AfterViewInit {
   readonly activatedRoute = inject(ActivatedRoute);
   readonly parentDocSharedService = inject(DocumentPageSharedService);
 
+  readonly infoModels = linkedSignal<ElementInfoModel[]>(() =>
+    this.parentDocSharedService.elementInfoModelsResource.value() ?? []
+  );
   //private params = toSignal(this.activatedRoute.paramMap);
   //readonly parentDocumentId = computed(() => this.params()?.get("docId"));
   readonly templateElementInfoModels = computed<ElementInfoModel[]>(() => {

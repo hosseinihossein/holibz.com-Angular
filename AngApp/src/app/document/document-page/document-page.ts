@@ -93,9 +93,9 @@ export class DocumentPage implements OnDestroy {
       this.elementService.GetElementInfoModelsOfDoc_Url + this.docId() :
       undefined
   );*/
-  readonly elementInfoModels = linkedSignal<ElementInfoModel[]>(() =>
+  /*readonly elementInfoModels = linkedSignal<ElementInfoModel[]>(() =>
     this.sharedService.elementInfoModelsResource.value() ?? []
-  );
+  );*/
 
   //readonly editMode = signal(false);
   //readonly saveNeeded = signal(false);
