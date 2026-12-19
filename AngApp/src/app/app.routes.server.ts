@@ -14,7 +14,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'Shelf/:shelfId', renderMode: RenderMode.Client },
   { path: 'Shelf/Setting/:shelfId', renderMode: RenderMode.Client },
   { path: 'Document/:docId', renderMode: RenderMode.Client },
-  { path: 'Admin', renderMode: RenderMode.Client },
+  { path: 'Admin/UserList', renderMode: RenderMode.Client },
   /*{
     path: '**',
     renderMode: RenderMode.Prerender
