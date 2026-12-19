@@ -1,5 +1,5 @@
-<button matIconButton [matMenuTriggerFor]="menu()" [style]="profileService.myProfileInfo.hasValue() ? imgBtnStyle : ''"
-    [matTooltip]="identityService.myIdentityInfo.value()?.userName">
+<button matIconButton [matMenuTriggerFor]="menu()" [matTooltip]="identityService.myIdentityInfo.value()?.userName"
+    [class.hasImage]="profileService.myProfileInfo?.value()?.hasImage">
     @if(userAvatarUrl()){
     <img [ngSrc]="userAvatarUrl()!" priority width="40" height="40" alt="user avatar">
     }

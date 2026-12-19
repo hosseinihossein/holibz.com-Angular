@@ -18,9 +18,7 @@ export class AccountDropdown {
   identityService = inject(IdentityService);
   profileService = inject(ProfileService);
 
-  //imgSrc = computed(() => this.identityService.getUserImageAddress(this.identityService.userModel()));
-
-  readonly imgBtnStyle = "padding: 0px; width: 40px; height: 40px; transform: translateY(3px);"
+  //readonly imgBtnStyle = "padding: 0px; width: 40px; height: 40px; transform: translateY(3px);"
 
   readonly userAvatarUrl = computed(() =>
     this.profileService.getAvatarUrl(this.profileService.myProfileInfo.value())

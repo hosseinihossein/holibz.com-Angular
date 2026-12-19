@@ -46,11 +46,17 @@
     <app-account-dropdown [menu]="account"></app-account-dropdown>
 
     <mat-menu #account class="navbar-matMenu">
-        @if(identityService && identityService.isAuthenticated()){
+        @if(identityService.isAuthenticated()){
         <a mat-menu-item [routerLink]="['/UserAccount/Profile']">
             <mat-icon>account_box</mat-icon>
             Profile
         </a>
+        @if(identityService.myIdentityInfo.value()!.roles.includes("Admin")){
+        <a mat-menu-item [routerLink]="['/Admin/UserList']">
+            <mat-icon>patient_list</mat-icon>
+            User List
+        </a>
+        }
         <a mat-menu-item (click)="identityService.logout()">
             <mat-icon>logout</mat-icon>
             Logout
