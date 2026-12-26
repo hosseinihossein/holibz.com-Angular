@@ -1,0 +1,61 @@
+<mat-card [id]="commentId()" appearance="outlined">
+    <mat-card-header>
+        <a [routerLink]="['/profile', commentInfoResource.value()?.writerId]" mat-card-avatar>
+            @if(writerAvatarUrl()){
+            <img [ngSrc]="writerAvatarUrl()!" priority width="50" height="50" alt="writer image" class="writer-avatar">
+            }
+            @else {
+            <mat-icon style="font-size: 50px;width: 50px;height: 50px;" class="writer-avatar">account_circle</mat-icon>
+            }
+        </a>
+        <mat-card-title>
+            <a [routerLink]="['/profile', commentInfoResource.value()?.writerId]"
+                style="text-decoration: none;display: inline-block;margin: 4px 0;">
+                {{writerBriefResource.value()?.username ?? "hossein"}}
+            </a>
+        </mat-card-title>
+        <mat-card-subtitle>
+            <span style="font-size: 0.75rem;">
+                {{commentInfoResource.value()?.createdAt | date}}
+            </span>
+            <!--div id="replyTo-div" (click)="goToElement(commentInfoResource.value()?.parentReviewId!)">
+                <span>Reply to </span>
+                <span style="font-weight: bold;">"{{()?.replyToUsername}}": </span>
+                {{commentModel()?.replyToBrief}}
+            </div-->
+        </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+        <p>
+            {{commentInfoResource.value()?.text || `Lorem ipsum dolor sit amet consectetur adipisicing elit. Neque
+            numquam ipsum dolorum eligendi odio cumque repellat, sed ex, vel dolore eius nobis possimus, error fugiat
+            distinctio unde. Tempora, laborum pariatur?`}}
+        </p>
+    </mat-card-content>
+
+    <mat-card-actions align="start">
+        <ng-content />
+    </mat-card-actions>
+
+    <button matIconButton [matMenuTriggerFor]="moreMenu" class="moreMenu-btn">
+        <mat-icon>menu</mat-icon>
+    </button>
+    <mat-menu #moreMenu>
+        <button mat-menu-item>
+            <mat-icon>report</mat-icon>
+            Report
+        </button>
+        @if(isMine()){
+        <button mat-menu-item (click)="deleteComment()" style="color: var(--mat-sys-error);">
+            <mat-icon style="color: var(--mat-sys-error);">delete</mat-icon>
+            Delete
+        </button>
+        }
+    </mat-menu>
+
+    @if(displayWaitSpinner()){
+    <app-wait-spinner></app-wait-spinner>
+    }
+
+</mat-card>

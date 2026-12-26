@@ -55,3 +55,10 @@ export interface UserProfileInfo {
   imageSize?: number;
   imageVersion?: number;
 }
+export interface ProfileBrief {
+  _id: string;
+  username: string;
+  hasImage?: boolean;
+  imageVersion?: number;
+  avatarUrl?: string;
+}

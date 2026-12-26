@@ -1,0 +1,115 @@
+<div [class.enableBorder]="enableBorder()"
+    style="display: flex;flex-direction: column;justify-content: center;width: 100%;box-sizing: border-box;margin: auto;">
+
+    <mat-toolbar style="max-width: 100vw;flex-wrap: wrap;height: fit-content;">
+        @if(Likes()){
+        <div style="float: left;position: relative;margin: 8px;">
+            <button matIconButton aria-label="Like button" class="like-btn" (click)="iLiked.update(v=>!v)">
+                <mat-icon [class.fill]="iLiked()" [class.toggling]="togglingLike()" class="like-btn">favorite</mat-icon>
+            </button>
+            @if(reviewResource.value()?.numberOfLikes ?? true){
+            <span class="info-badge borderOnHover" (click)="numberOfLikedClick($event)">
+                {{reviewResource.value()?.numberOfLikes || 0}}
+            </span>
+            }
+        </div>
+        }
+
+        @if(Thumbs()){
+        <div style="float: left;position: relative;margin: 8px;">
+            <mat-button-toggle-group aria-label="Thumb up or down" hideMultipleSelectionIndicator multiple
+                [value]="thumbsToggleValue()">
+                <mat-button-toggle value="up" (click)="onThumbUpClick()">
+                    <mat-icon [class.fill]="iThumbUp()">thumb_up</mat-icon>
+                </mat-button-toggle>
+                <mat-button-toggle value="down" (click)="onThumbDownClick()">
+                    <mat-icon [class.fill]="iThumbDown()">thumb_down</mat-icon>
+                </mat-button-toggle>
+            </mat-button-toggle-group>
+            @if(reviewResource.value()?.numberOfThumbsUp ?? true){
+            <span class="info-badge borderOnHover" (click)="numberOfThumbsUpClick($event)" style="left: 25%;">
+                {{reviewResource.value()?.numberOfThumbsUp || 0}}
+            </span>
+            }
+            @if(reviewResource.value()?.numberOfThumbsDown ?? true){
+            <span class="info-badge borderOnHover" (click)="numberOfThumbsDownClick($event)" style="left: 75%;">
+                {{reviewResource.value()?.numberOfThumbsDown || 0}}
+            </span>
+            }
+        </div>
+        }
+
+        @if(StarRate()){
+        <div style="float: left;position: relative;margin: 8px;">
+            @for(star of filledStars(); track star){
+            <button matIconButton [matTooltip]="star" matTooltipPosition="above" (click)="submitStarRate(star)">
+                <mat-icon class="fill">star_rate</mat-icon>
+            </button>
+            }
+            @if(hasHalfStar()){
+            <button matIconButton [matTooltip]="numberOfFilledStars()+1" matTooltipPosition="above"
+                (click)="submitStarRate(numberOfFilledStars()+1)">
+                <mat-icon>star_rate_half</mat-icon>
+            </button>
+            }
+            @for(star of emptyStars(); track star){
+            <button matIconButton [matTooltip]="star" matTooltipPosition="above" (click)="submitStarRate(star)">
+                <mat-icon>star_rate</mat-icon>
+            </button>
+            }
+            <span class="info-badge">
+                <span style="font-weight: 500;">{{(reviewResource.value()?.starRate?.rate ?? 0).toFixed(2)}}</span> / 5
+                by {{formatter.format(reviewResource.value()?.starRate?.numberOfRates ?? 0)}}
+                @if(myStarRate()){
+                , Your rate: <span style="font-weight: 500;">{{myStarRate()}}</span>
+                }
+            </span>
+        </div>
+        }
+
+        @if(Comment()){
+        <div style="float: left;position: relative;margin: 8px;">
+            <button matIconButton aria-label="Display comments" class="display-comments-btn" (click)="displayComments()"
+                [matTooltip]="'Show ' + (Comment()==='Comment'?'Comments':'Replies')">
+                <mat-icon>forum</mat-icon>
+                @if(numberOfComments() ?? true){
+                <span class="info-badge">
+                    {{numberOfComments() || 0}}
+                </span>
+                }
+            </button>
+            <button matIconButton aria-label="Add comments" class="add-comment-btn" (click)="onAddComment()"
+                [matTooltip]="'Add ' + Comment()">
+                <mat-icon>add_comment</mat-icon>
+            </button>
+        </div>
+        }
+
+    </mat-toolbar>
+
+    <div class="comment-box" #commentBox>
+        <textarea class="comment-textarea" (input)="changeHeight()"></textarea>
+        <button matIconButton class="send-comment-btn">
+            <mat-icon>send</mat-icon>
+        </button>
+    </div>
+
+    @if(commentListIsOpen() && numberOfComments() && numberOfComments()! > 0){
+    @for(commentId of commentIds(); track commentId+$index){
+    <app-review-comment [commentId]="commentId" (deleted)="onDeleteComment(commentId)">
+        <app-review [reviewId]="''" [Thumbs]="true" [Comment]="'Reply'"></app-review>
+    </app-review-comment>
+    }
+
+    @if(true || numberOfComments()! > commentIds().length){
+    <button matButton class="showMoreComments-btn" (click)="displayComments(commentIds().length + 10)">
+        Show more 10 comments
+    </button>
+    }
+
+    @if(displayWaitSpinner()){
+    <app-wait-spinner></app-wait-spinner>
+    }
+    }
+
+</div>

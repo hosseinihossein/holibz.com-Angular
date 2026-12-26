@@ -10,6 +10,7 @@ export class ProfileService {
   private readonly identityService = inject(IdentityService);
 
   readonly GetProfileInfo_Url = "/api/UserProfile/GetProfileInfo?userId=";
+  readonly GetProfileBrief_Url = "/api/UserProfile/GetProfileBrief";
   //readonly GetAvatarUrl_Url = "/api/UserProfile/GetAvatarUrl?userId=";
 
   readonly myProfileInfo = httpResource<UserProfileInfo>(() =>
@@ -20,7 +21,7 @@ export class ProfileService {
 
   constructor() { }
 
-  getAvatarUrl(profileInfo?: UserProfileInfo) {
+  getAvatarUrl(profileInfo?: { _id: string, hasImage?: boolean, imageVersion?: number, avatarUrl?: string }) {
     if (!profileInfo) {
       return null;
     }
