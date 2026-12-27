@@ -93,4 +93,5 @@ export interface DocCardInfo {
   hasImage?: boolean;
   imageVersion?: number;
   imageSize?: number;
+  reviewId: string;
 }

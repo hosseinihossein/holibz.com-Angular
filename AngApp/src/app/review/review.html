@@ -95,7 +95,7 @@
     </div>
 
     @if(commentListIsOpen() && numberOfComments() && numberOfComments()! > 0){
-    @for(commentId of commentIds(); track commentId+$index){
+    @for(commentId of commentIds(); track commentId){
     <app-review-comment [commentId]="commentId" (deleted)="onDeleteComment(commentId)">
         <app-review [reviewId]="''" [Thumbs]="true" [Comment]="'Reply'"></app-review>
     </app-review-comment>

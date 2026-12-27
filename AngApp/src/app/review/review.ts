@@ -21,6 +21,7 @@ import { WaitSpinner } from '../shared/components/wait-spinner/wait-spinner';
 export class Review {
   readonly enableBorder = input(false);
   readonly reviewId = input.required<string>();
+  //readonly reviewInfo = input.required<Review_InfoModel>();//mongodb cannot do cascade deletion
   readonly Likes = input(false);
   readonly Thumbs = input(false);
   readonly StarRate = input(false);
@@ -58,20 +59,21 @@ export class Review {
   readonly thumbsToggleValue = signal<string[]>([]);
 
   readonly myStarRate = linkedSignal(() => this.reviewResource.value()?.starRate?.myRate);
-  readonly numberOfFilledStars = computed(() =>
-    this.reviewResource.value()?.starRate?.rate && this.reviewResource.value()?.starRate?.numberOfRates ?
-      Math.floor(
-        this.reviewResource.value()!.starRate!.rate! /
+  readonly averageRate = computed(() =>
+    this.reviewResource.value()?.starRate?.rateSum && this.reviewResource.value()?.starRate?.numberOfRates ?
+      (
+        this.reviewResource.value()!.starRate!.rateSum! /
         this.reviewResource.value()!.starRate!.numberOfRates!
-      ) :
-      0
+      )
+      : 0
   );
+  readonly numberOfFilledStars = computed(() => Math.floor(this.averageRate()));
   readonly filledStars = computed(() =>
     Array.from({ length: this.numberOfFilledStars() }, (_, index) => index + 1)
   );
   readonly hasHalfStar = computed(() =>
-    this.reviewResource.value()?.starRate?.rate &&
-      this.reviewResource.value()!.starRate!.rate! > this.numberOfFilledStars() ?
+    this.reviewResource.value()?.starRate?.rateSum &&
+      this.reviewResource.value()!.starRate!.rateSum! > this.numberOfFilledStars() ?
       true : false
   );
   readonly numberOfEmptyStars = computed(() =>
@@ -192,7 +194,7 @@ interface Review_InfoModel {
   iThumbDown?: boolean;
 
   starRate?: {
-    rate?: number;
+    rateSum?: number;
     numberOfRates?: number;
     myRate?: number;
   };

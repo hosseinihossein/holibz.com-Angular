@@ -86,8 +86,13 @@ export class ReviewComment implements OnInit {
     ).afterClosed().subscribe(result => {
       if (result?.confirmed) {
         this.displayWaitSpinner.set(true);
-        this.reviewService.
-          this.deleted.emit();
+        this.reviewService.deleteComment(this.commentId()).subscribe({
+          next: (res) => {
+            if (res.success) {
+              this.deleted.emit();
+            }
+          },
+        });
       }
     });
   }
@@ -96,11 +101,12 @@ export class ReviewComment implements OnInit {
 }
 
 interface CommentInfo {
-  _id: string;
   parentReviewId: string;
   text: string;
   createdAt: Date;
   writerId: string;
+  isPinned: boolean;
+  reviewId: string;
 }
 
 
