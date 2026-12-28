@@ -9,6 +9,7 @@ import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-
 import { MatTooltip } from '@angular/material/tooltip';
 import { ReviewComment } from './review-comment/review-comment';
 import { WaitSpinner } from '../shared/components/wait-spinner/wait-spinner';
+import { IdentityService } from '../identity/identity-service';
 
 @Component({
   imports: [MatIcon, MatIconButton, MatToolbar, MatButtonToggleGroup, MatButtonToggle, MatTooltip,
@@ -21,14 +22,13 @@ import { WaitSpinner } from '../shared/components/wait-spinner/wait-spinner';
 export class Review {
   readonly enableBorder = input(false);
   readonly reviewId = input.required<string>();
-  //readonly reviewInfo = input.required<Review_InfoModel>();//mongodb cannot do cascade deletion
   readonly Likes = input(false);
   readonly Thumbs = input(false);
   readonly StarRate = input(false);
   readonly Comment = input<"Comment" | "Reply" | null>(null);
 
   readonly reviewService = inject(ReviewService);
-  //readonly identityService = inject(IdentityService);
+  readonly identityService = inject(IdentityService);
   //readonly dialog = inject(MatDialog);
   //readonly activatedRoute = inject(ActivatedRoute);
   private readonly snackBar = inject(MatSnackBar);
@@ -51,16 +51,21 @@ export class Review {
       undefined
   );
 
+  readonly numberOfLikes = linkedSignal(() => this.reviewResource.value()?.numberOfLikes);
   readonly iLiked = linkedSignal(() => this.reviewResource.value()?.iLiked ?? false);
   readonly togglingLike = signal(false);
 
+  readonly numberOfThumbUps = linkedSignal(() => this.reviewResource.value()?.numberOfThumbUps);
   readonly iThumbUp = linkedSignal(() => this.reviewResource.value()?.iThumbUp ?? false);
+
+  readonly numberOfThumbDowns = linkedSignal(() => this.reviewResource.value()?.numberOfThumbDowns);
   readonly iThumbDown = linkedSignal(() => this.reviewResource.value()?.iThumbUp ?? false);
+
   readonly thumbsToggleValue = signal<string[]>([]);
 
-  readonly myStarRate = linkedSignal(() => this.reviewResource.value()?.starRate?.myRate);
+  readonly starRate = linkedSignal(() => this.reviewResource.value()?.starRate);
   readonly averageRate = computed(() =>
-    this.reviewResource.value()?.starRate?.rateSum && this.reviewResource.value()?.starRate?.numberOfRates ?
+    this.starRate()?.rateSum && this.starRate()?.numberOfRates ?
       (
         this.reviewResource.value()!.starRate!.rateSum! /
         this.reviewResource.value()!.starRate!.numberOfRates!
@@ -72,7 +77,7 @@ export class Review {
     Array.from({ length: this.numberOfFilledStars() }, (_, index) => index + 1)
   );
   readonly hasHalfStar = computed(() =>
-    this.reviewResource.value()?.starRate?.rateSum &&
+    this.starRate()?.rateSum &&
       this.reviewResource.value()!.starRate!.rateSum! > this.numberOfFilledStars() ?
       true : false
   );
@@ -95,8 +100,8 @@ export class Review {
 
   constructor() { }
 
-  changeHeight() {
-    if (/*this.commentBoxIsOpen()*/this.commentBox().nativeElement.clientHeight > 0) {
+  changeHeightOfCommentBox() {
+    if (this.commentBox().nativeElement.clientHeight > 0) {
       this.commentBox().nativeElement.style.transition = "none";
     }
     this.commentBox().nativeElement.style.height = "0px";
@@ -106,71 +111,134 @@ export class Review {
   numberOfLikedClick(event: Event) {
     console.log("number of likes cliked!");
   }
-  numberOfThumbsUpClick(event: Event) {
+  numberOfThumbUpsClick(event: Event) {
     console.log("number of thumbs up cliked!");
   }
-  numberOfThumbsDownClick(event: Event) {
+  numberOfThumbDownsClick(event: Event) {
     console.log("number of thumbs down cliked!");
   }
 
-  onThumbUpClick() {
-    if (this.iThumbUp()) {
-      this.iThumbUp.set(false);
-      this.iThumbDown.set(false);
-      this.thumbsToggleValue.set([]);
+  onLikeClick() {
+    if (this.identityService.isAuthenticated()) {
+      if (this.reviewResource.value()) {
+        this.reviewService.submitToggleLike(this.reviewId()).subscribe({
+          next: res => {
+            if (res) {
+              this.numberOfLikes.set(res.numberOfLikes);
+            }
+          },
+        });
+        this.iLiked.update(v => !v);
+      }
     }
     else {
-      this.iThumbUp.set(true);
-      this.iThumbDown.set(false);
-      this.thumbsToggleValue.set(["up"]);
+      this.snackBar.open("Please login", "Ok", { duration: 3000 });
+    }
+  }
+
+  onThumbUpClick() {
+    if (this.identityService.isAuthenticated()) {
+      if (this.reviewResource.value()) {
+        this.reviewService.submitToggleThumbUp(this.reviewId()).subscribe({
+          next: res => {
+            if (res) {
+              this.numberOfThumbUps.set(res.numberOfThumbUps);
+            }
+          },
+        });
+        if (this.iThumbUp()) {
+          this.iThumbUp.set(false);
+          this.iThumbDown.set(false);
+          this.thumbsToggleValue.set([]);
+        }
+        else {
+          this.iThumbUp.set(true);
+          this.iThumbDown.set(false);
+          this.thumbsToggleValue.set(["up"]);
+        }
+      }
+    }
+    else {
+      this.snackBar.open("Please login", "Ok", { duration: 3000 });
     }
   }
   onThumbDownClick() {
-    if (this.iThumbDown()) {
-      this.iThumbUp.set(false);
-      this.iThumbDown.set(false);
-      this.thumbsToggleValue.set([]);
+    if (this.identityService.isAuthenticated()) {
+      if (this.reviewResource.value()) {
+        this.reviewService.submitToggleThumbDown(this.reviewId()).subscribe({
+          next: res => {
+            if (res) {
+              this.numberOfThumbDowns.set(res.numberOfThumbDowns);
+            }
+          },
+        });
+        if (this.iThumbDown()) {
+          this.iThumbUp.set(false);
+          this.iThumbDown.set(false);
+          this.thumbsToggleValue.set([]);
+        }
+        else {
+          this.iThumbUp.set(false);
+          this.iThumbDown.set(true);
+          this.thumbsToggleValue.set(["down"]);
+        }
+      }
     }
     else {
-      this.iThumbUp.set(false);
-      this.iThumbDown.set(true);
-      this.thumbsToggleValue.set(["down"]);
+      this.snackBar.open("Please login", "Ok", { duration: 3000 });
     }
   }
 
   submitStarRate(rate: number) {
-    this.myStarRate.set(rate);
-  }
-
-  displayComments(take?: number) {
-    if (this.reviewId()) {
-      this.displayWaitSpinner.set(true);
-      this.reviewService.getCommentIds(this.reviewId(), take).subscribe({
-        next: (res) => {
-          if (res) {
-            this.commentIds.set(res.commentIds);
-            this.numberOfComments.set(res.numberOfComments);
-            this.displayWaitSpinner.set(false);
-          }
-        },
-      });
+    if (this.identityService.isAuthenticated()) {
+      if (this.reviewResource.value()) {
+        if (!this.starRate()) {
+          this.starRate.set({ myRate: rate, numberOfRates: 1, rateSum: rate });
+        }
+        else {
+          this.starRate.update((v) => ({ ...v, myRate: rate }));
+        }
+        this.reviewService.submitStarRate(this.reviewId(), rate).subscribe({
+          next: res => {
+            if (res) {
+              this.starRate.update((v) => ({ ...v, ...res }));
+            }
+          },
+        });
+      }
     }
     else {
+      this.snackBar.open("Please login", "Ok", { duration: 3000 });
+    }
+  }
+
+  displayComments(skip?: number) {
+    if (this.reviewId()) {
       if (this.commentListIsOpen()) {
         this.commentListIsOpen.update(v => !v);
         this.commentIds.set([]);
       }
       else {
-        this.commentListIsOpen.update(v => !v);
-        this.numberOfComments.set(3);
-        this.commentIds.set(['', '', '']);
+        this.displayWaitSpinner.set(true);
+        this.reviewService.getCommentIds(this.reviewId(), 10, skip).subscribe({
+          next: (res) => {
+            if (res) {
+              this.commentIds.update(v => {
+                let newIds = res.commentIds.filter(id => !v.includes(id));
+                return [...v, ...newIds];
+              });
+              this.numberOfComments.set(res.numberOfComments);
+              this.displayWaitSpinner.set(false);
+            }
+          },
+        });
       }
     }
   }
   onAddComment() {
     this.commentBoxIsOpen.update(v => !v);
     if (this.commentBoxIsOpen()) {
-      this.changeHeight();
+      this.changeHeightOfCommentBox();
     }
     else {
       this.commentBox().nativeElement.style.transition = "all 250ms";
@@ -178,7 +246,7 @@ export class Review {
     }
   }
   onDeleteComment(commentId: string) {
-
+    this.commentIds.update(v => v.filter(id => id !== commentId));
   }
 
 }
@@ -187,10 +255,10 @@ interface Review_InfoModel {
   numberOfLikes?: number;
   iLiked?: boolean;
 
-  numberOfThumbsUp?: number;
+  numberOfThumbUps?: number;
   iThumbUp?: boolean;
 
-  numberOfThumbsDown?: number;
+  numberOfThumbDowns?: number;
   iThumbDown?: boolean;
 
   starRate?: {

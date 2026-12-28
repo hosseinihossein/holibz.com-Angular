@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams, httpResource } from '@angular/common/http';
 import { effect, inject, Service } from '@angular/core';
 import { IdentityService } from '../../identity/identity-service';
-import { UserProfileInfo } from './profile';
+import { ProfileBrief, UserProfileInfo } from './profile';
 import { tap } from 'rxjs';
 
 @Service()
@@ -34,13 +34,14 @@ export class ProfileService {
     return null;
   }
 
-  /*getUserAvatarUrl(userId: string) {
-    let httpParams = new HttpParams().set('userId', userId);
-    return this.httpClient.get<{ avatarUrl: string }>(
-      "/api/UserProfile/GetUserAvatarUrl",
-      { params: httpParams }
-    );
-  }*/
+  getBrief(profileInfo: UserProfileInfo): ProfileBrief {
+    return {
+      _id: profileInfo._id,
+      avatarUrl: profileInfo.avatarUrl,
+      hasImage: profileInfo.hasImage,
+      imageVersion: profileInfo.imageVersion,
+    };
+  }
 
   saveUserAvatar(image: File) {
     const formData = new FormData();

@@ -1,5 +1,5 @@
-import { DatePipe, NgOptimizedImage, ViewportScroller } from '@angular/common';
-import { Component, computed, DOCUMENT, inject, input, OnInit, output, Service, signal } from '@angular/core';
+import { DatePipe, NgOptimizedImage } from '@angular/common';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
@@ -21,14 +21,13 @@ import { ConfirmOperation, ConfirmOperationDataModel, ConfirmOperationResultMode
   styleUrl: './review-comment.css',
   templateUrl: './review-comment.html',
 })
-export class ReviewComment implements OnInit {
+export class ReviewComment {
   readonly commentId = input.required<string>();
   readonly deleted = output();
 
   readonly identityService = inject(IdentityService);
   readonly reviewService = inject(ReviewService);
   readonly profileService = inject(ProfileService);
-  readonly viewportScroller = inject(ViewportScroller);
   readonly dialog = inject(MatDialog);
 
   readonly commentInfoResource = httpResource<CommentInfo>(() =>
@@ -42,36 +41,61 @@ export class ReviewComment implements OnInit {
       : undefined
   );
 
-  readonly writerBriefResource = httpResource<ProfileBrief>(() =>
-    this.commentInfoResource.value()?.writerId ?
-      {
-        url: this.profileService.GetProfileBrief_Url,
-        params: {
-          'userId': this.commentInfoResource.value()!.writerId,
-        },
-      }
-      : undefined
-  );
-  readonly writerAvatarUrl = computed(() =>
-    this.profileService.getAvatarUrl(this.writerBriefResource.value())
-  );
-
   readonly isMine = computed(() =>
     this.identityService.isAuthenticated() &&
     this.commentInfoResource.value() &&
     this.commentInfoResource.value()!.writerId === this.identityService.myIdentityInfo.value()?.id
   );
 
+  readonly writerBriefProfileResource = httpResource<ProfileBrief>(() => {
+    if (this.isMine() && this.profileService.myProfileInfo.value()) {
+      return undefined;
+    }
+    else {
+      return this.commentInfoResource.value()?.writerId ?
+        {
+          url: this.profileService.GetProfileBrief_Url,
+          params: {
+            'userId': this.commentInfoResource.value()!.writerId,
+          },
+        }
+        : undefined
+    }
+  });
+  readonly writerProfileBrief = computed(() => {
+    if (this.isMine() && this.profileService.myProfileInfo.value()) {
+      return this.profileService.getBrief(this.profileService.myProfileInfo.value()!);
+    }
+    else {
+      return this.writerBriefProfileResource.value();
+    }
+  });
+  readonly writerAvatarUrl = computed(() =>
+    this.profileService.getAvatarUrl(this.writerProfileBrief())
+  );
+
+  readonly writerUsernameResource = httpResource<{ username: string }>(() => {
+    if (this.isMine() && this.identityService.myIdentityInfo.value()) {
+      return undefined;
+    }
+    else {
+      return this.commentInfoResource.value()?.writerId ?
+        this.identityService.GetUsername_Url + this.commentInfoResource.value()!.writerId
+        : undefined
+    }
+  });
+  readonly writerUserName = computed(() => {
+    if (this.isMine() && this.identityService.myIdentityInfo.value()) {
+      return this.identityService.myIdentityInfo.value()!.userName;
+    }
+    else {
+      return this.writerUsernameResource.value()?.username;
+    }
+  });
+
   readonly displayWaitSpinner = signal(false);
 
   constructor() { }
-  ngOnInit(): void {
-    this.viewportScroller.setOffset([0, 56]);//[xOffset, yOffset]
-  }
-
-  goToElement(id: string) {
-    this.viewportScroller.scrollToAnchor(id, { behavior: 'smooth' });
-  }
 
   deleteComment() {
     if (!this.isMine()) return;

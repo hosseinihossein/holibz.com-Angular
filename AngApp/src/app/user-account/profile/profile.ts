@@ -57,7 +57,6 @@ export interface UserProfileInfo {
 }
 export interface ProfileBrief {
   _id: string;
-  username: string;
   hasImage?: boolean;
   imageVersion?: number;
   avatarUrl?: string;

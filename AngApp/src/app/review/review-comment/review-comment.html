@@ -11,7 +11,7 @@
         <mat-card-title>
             <a [routerLink]="['/profile', commentInfoResource.value()?.writerId]"
                 style="text-decoration: none;display: inline-block;margin: 4px 0;">
-                {{writerBriefResource.value()?.username ?? "hossein"}}
+                {{writerUserName()}}
             </a>
         </mat-card-title>
         <mat-card-subtitle>

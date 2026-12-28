@@ -4,12 +4,12 @@
     <mat-toolbar style="max-width: 100vw;flex-wrap: wrap;height: fit-content;">
         @if(Likes()){
         <div style="float: left;position: relative;margin: 8px;">
-            <button matIconButton aria-label="Like button" class="like-btn" (click)="iLiked.update(v=>!v)">
+            <button matIconButton aria-label="Like button" class="like-btn" (click)="onLikeClick()">
                 <mat-icon [class.fill]="iLiked()" [class.toggling]="togglingLike()" class="like-btn">favorite</mat-icon>
             </button>
-            @if(reviewResource.value()?.numberOfLikes ?? true){
+            @if(numberOfLikes()){
             <span class="info-badge borderOnHover" (click)="numberOfLikedClick($event)">
-                {{reviewResource.value()?.numberOfLikes || 0}}
+                {{numberOfLikes()}}
             </span>
             }
         </div>
@@ -26,14 +26,14 @@
                     <mat-icon [class.fill]="iThumbDown()">thumb_down</mat-icon>
                 </mat-button-toggle>
             </mat-button-toggle-group>
-            @if(reviewResource.value()?.numberOfThumbsUp ?? true){
-            <span class="info-badge borderOnHover" (click)="numberOfThumbsUpClick($event)" style="left: 25%;">
-                {{reviewResource.value()?.numberOfThumbsUp || 0}}
+            @if(numberOfThumbUps()){
+            <span class="info-badge borderOnHover" (click)="numberOfThumbUpsClick($event)" style="left: 25%;">
+                {{numberOfThumbUps()}}
             </span>
             }
-            @if(reviewResource.value()?.numberOfThumbsDown ?? true){
-            <span class="info-badge borderOnHover" (click)="numberOfThumbsDownClick($event)" style="left: 75%;">
-                {{reviewResource.value()?.numberOfThumbsDown || 0}}
+            @if(numberOfThumbDowns()){
+            <span class="info-badge borderOnHover" (click)="numberOfThumbDownsClick($event)" style="left: 75%;">
+                {{numberOfThumbDowns()}}
             </span>
             }
         </div>
@@ -58,10 +58,10 @@
             </button>
             }
             <span class="info-badge">
-                <span style="font-weight: 500;">{{(reviewResource.value()?.starRate?.rate ?? 0).toFixed(2)}}</span> / 5
-                by {{formatter.format(reviewResource.value()?.starRate?.numberOfRates ?? 0)}}
-                @if(myStarRate()){
-                , Your rate: <span style="font-weight: 500;">{{myStarRate()}}</span>
+                <span style="font-weight: 500;">{{averageRate().toFixed(2)}}</span> / 5
+                by {{formatter.format(starRate()?.numberOfRates ?? 0)}}
+                @if(starRate()?.myRate){
+                , Your rate: <span style="font-weight: 500;">{{starRate()?.myRate}}</span>
                 }
             </span>
         </div>
@@ -88,7 +88,7 @@
     </mat-toolbar>
 
     <div class="comment-box" #commentBox>
-        <textarea class="comment-textarea" (input)="changeHeight()"></textarea>
+        <textarea class="comment-textarea" (input)="changeHeightOfCommentBox()"></textarea>
         <button matIconButton class="send-comment-btn">
             <mat-icon>send</mat-icon>
         </button>
@@ -102,7 +102,7 @@
     }
 
     @if(true || numberOfComments()! > commentIds().length){
-    <button matButton class="showMoreComments-btn" (click)="displayComments(commentIds().length + 10)">
+    <button matButton class="showMoreComments-btn" (click)="displayComments(commentIds().length)">
         Show more 10 comments
     </button>
     }
