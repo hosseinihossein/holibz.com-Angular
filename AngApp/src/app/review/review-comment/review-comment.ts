@@ -1,5 +1,5 @@
 import { DatePipe, NgOptimizedImage } from '@angular/common';
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
@@ -40,6 +40,8 @@ export class ReviewComment {
       }
       : undefined
   );
+  readonly commentInfo = computed(() => this.commentInfoResource.value());
+  readonly isPinned = linkedSignal(() => this.commentInfo()?.isPinned);
 
   readonly isMine = computed(() =>
     this.identityService.isAuthenticated() &&
@@ -119,6 +121,18 @@ export class ReviewComment {
         });
       }
     });
+  }
+
+  togglePinComment() {
+    if (this.commentInfo() && this.isMine()) {
+      this.reviewService.submitTogglePinComment(this.commentId()).subscribe({
+        next: res => {
+          if (res.success) {
+            this.isPinned.update(v => !v);
+          }
+        },
+      });
+    }
   }
 
 

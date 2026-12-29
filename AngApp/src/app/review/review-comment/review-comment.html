@@ -42,6 +42,18 @@
         <mat-icon>menu</mat-icon>
     </button>
     <mat-menu #moreMenu>
+        @if(isPinned()){
+        <button mat-menu-item (click)="togglePinComment()">
+            <mat-icon>keep_off</mat-icon>
+            UnPin
+        </button>
+        }
+        @else if(isPinned() === false){
+        <button mat-menu-item (click)="togglePinComment()">
+            <mat-icon>keep</mat-icon>
+            Pin
+        </button>
+        }
         <button mat-menu-item>
             <mat-icon>report</mat-icon>
             Report

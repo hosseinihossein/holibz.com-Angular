@@ -88,10 +88,14 @@
     </mat-toolbar>
 
     <div class="comment-box" #commentBox>
-        <textarea class="comment-textarea" (input)="changeHeightOfCommentBox()"></textarea>
-        <button matIconButton class="send-comment-btn">
-            <mat-icon>send</mat-icon>
-        </button>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Write here ..</mat-label>
+            <textarea matInput class="comment-textarea" (input)="changeHeightOfCommentBox()"
+                [formField]="commentForm.commentText"></textarea>
+            <button matIconButton matSuffix [disabled]="commentForm.commentText().value().trim().length <= 0">
+                <mat-icon>send</mat-icon>
+            </button>
+        </mat-form-field>
     </div>
 
     @if(commentListIsOpen() && numberOfComments() && numberOfComments()! > 0){
@@ -103,7 +107,7 @@
 
     @if(true || numberOfComments()! > commentIds().length){
     <button matButton class="showMoreComments-btn" (click)="displayComments(commentIds().length)">
-        Show more 10 comments
+        Show more comments
     </button>
     }
 

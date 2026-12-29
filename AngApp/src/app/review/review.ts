@@ -10,10 +10,14 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { ReviewComment } from './review-comment/review-comment';
 import { WaitSpinner } from '../shared/components/wait-spinner/wait-spinner';
 import { IdentityService } from '../identity/identity-service';
+import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { form, FormField, maxLength, required } from '@angular/forms/signals';
 
 @Component({
   imports: [MatIcon, MatIconButton, MatToolbar, MatButtonToggleGroup, MatButtonToggle, MatTooltip,
-    ReviewComment, WaitSpinner, MatButton
+    ReviewComment, WaitSpinner, MatButton, MatFormField, MatLabel, MatInput, MatSuffix, FormField,
+
   ],
   selector: 'app-review',
   styleUrl: './review.css',
@@ -97,8 +101,18 @@ export class Review {
   readonly commentBox = viewChild.required<ElementRef<HTMLDivElement>>("commentBox");
   readonly commentBoxIsOpen = signal(false);
   readonly commentListIsOpen = signal(false);
+  readonly commentModel = signal<{ commentText: string }>({
+    commentText: "",
+  });
+  readonly commentForm = form(this.commentModel, (schemaPath) => {
+    maxLength(schemaPath.commentText, 400, { message: "Comment cannot be more than 400 characters." });
+  });
 
-  constructor() { }
+  readonly isSubmitting = signal(false);
+
+  constructor() {
+    this.identityService.getAntiForgeryToken.reload();
+  }
 
   changeHeightOfCommentBox() {
     if (this.commentBox().nativeElement.clientHeight > 0) {
@@ -120,15 +134,39 @@ export class Review {
 
   onLikeClick() {
     if (this.identityService.isAuthenticated()) {
-      if (this.reviewResource.value()) {
-        this.reviewService.submitToggleLike(this.reviewId()).subscribe({
-          next: res => {
-            if (res) {
-              this.numberOfLikes.set(res.numberOfLikes);
-            }
-          },
-        });
+      if (this.reviewResource.value() && !this.isSubmitting()) {
         this.iLiked.update(v => !v);
+        this.isSubmitting.set(true);
+        if (this.iLiked()) {
+          this.reviewService.addLike(this.reviewId()).subscribe({
+            next: res => {
+              if (res.numberOfLikes) {
+                this.numberOfLikes.set(res.numberOfLikes);
+              }
+              this.isSubmitting.set(false);
+            },
+            error: err => {
+              this.iLiked.update(v => !v);
+              this.isSubmitting.set(false);
+              throw (err);
+            }
+          });
+        }
+        else {
+          this.reviewService.removeLike(this.reviewId()).subscribe({
+            next: res => {
+              if (res.numberOfLikes) {
+                this.numberOfLikes.set(res.numberOfLikes);
+              }
+              this.isSubmitting.set(false);
+            },
+            error: err => {
+              this.iLiked.update(v => !v);
+              this.isSubmitting.set(false);
+              throw (err);
+            }
+          });
+        }
       }
     }
     else {
@@ -138,23 +176,34 @@ export class Review {
 
   onThumbUpClick() {
     if (this.identityService.isAuthenticated()) {
-      if (this.reviewResource.value()) {
-        this.reviewService.submitToggleThumbUp(this.reviewId()).subscribe({
-          next: res => {
-            if (res) {
-              this.numberOfThumbUps.set(res.numberOfThumbUps);
-            }
-          },
-        });
+      if (this.reviewResource.value() && !this.isSubmitting()) {
+        this.iThumbUp.update(v => !v);
+        this.iThumbDown.set(false);
+        this.isSubmitting.set(true);
         if (this.iThumbUp()) {
-          this.iThumbUp.set(false);
-          this.iThumbDown.set(false);
-          this.thumbsToggleValue.set([]);
+          this.thumbsToggleValue.set(["up"]);
+          this.reviewService.addThumbUp(this.reviewId()).subscribe({
+            next: res => {
+              if (res.numberOfThumbUps) {
+                this.numberOfThumbUps.set(res.numberOfThumbUps);
+              }
+              this.isSubmitting.set(false);
+            },
+            error: (err) => {
+              this.isSubmitting.set(false);
+              throw (err);
+            }
+          });
         }
         else {
-          this.iThumbUp.set(true);
-          this.iThumbDown.set(false);
-          this.thumbsToggleValue.set(["up"]);
+          this.thumbsToggleValue.set([]);
+          this.reviewService.removeThumb(this.reviewId()).subscribe({
+            next: () => { this.isSubmitting.set(false) },
+            error: (err) => {
+              this.isSubmitting.set(false);
+              throw (err);
+            }
+          });
         }
       }
     }
@@ -164,23 +213,34 @@ export class Review {
   }
   onThumbDownClick() {
     if (this.identityService.isAuthenticated()) {
-      if (this.reviewResource.value()) {
-        this.reviewService.submitToggleThumbDown(this.reviewId()).subscribe({
-          next: res => {
-            if (res) {
-              this.numberOfThumbDowns.set(res.numberOfThumbDowns);
-            }
-          },
-        });
+      if (this.reviewResource.value() && !this.isSubmitting()) {
+        this.iThumbUp.update(v => !v);
+        this.iThumbDown.set(false);
+        this.isSubmitting.set(true);
         if (this.iThumbDown()) {
-          this.iThumbUp.set(false);
-          this.iThumbDown.set(false);
-          this.thumbsToggleValue.set([]);
+          this.thumbsToggleValue.set(["down"]);
+          this.reviewService.addThumbDown(this.reviewId()).subscribe({
+            next: res => {
+              if (res.numberOfThumbDowns) {
+                this.numberOfThumbDowns.set(res.numberOfThumbDowns);
+              }
+              this.isSubmitting.set(false);
+            },
+            error: err => {
+              this.isSubmitting.set(false);
+              throw (err);
+            }
+          });
         }
         else {
-          this.iThumbUp.set(false);
-          this.iThumbDown.set(true);
-          this.thumbsToggleValue.set(["down"]);
+          this.thumbsToggleValue.set([]);
+          this.reviewService.removeThumb(this.reviewId()).subscribe({
+            next: () => { this.isSubmitting.set(false) },
+            error: (err) => {
+              this.isSubmitting.set(false);
+              throw (err);
+            }
+          });
         }
       }
     }
@@ -191,19 +251,25 @@ export class Review {
 
   submitStarRate(rate: number) {
     if (this.identityService.isAuthenticated()) {
-      if (this.reviewResource.value()) {
+      if (this.reviewResource.value() && !this.isSubmitting()) {
         if (!this.starRate()) {
           this.starRate.set({ myRate: rate, numberOfRates: 1, rateSum: rate });
         }
         else {
           this.starRate.update((v) => ({ ...v, myRate: rate }));
         }
+        this.isSubmitting.set(true);
         this.reviewService.submitStarRate(this.reviewId(), rate).subscribe({
           next: res => {
             if (res) {
               this.starRate.update((v) => ({ ...v, ...res }));
             }
+            this.isSubmitting.set(false);
           },
+          error: err => {
+            this.isSubmitting.set(false);
+            throw (err);
+          }
         });
       }
     }
@@ -247,6 +313,29 @@ export class Review {
   }
   onDeleteComment(commentId: string) {
     this.commentIds.update(v => v.filter(id => id !== commentId));
+  }
+  sendComment() {
+    if (this.commentForm.commentText().valid()) {
+      const commentText = this.commentForm.commentText().value().trim();
+      if (!commentText || this.isSubmitting()) {
+        return;
+      }
+      this.isSubmitting.set(true);
+      this.reviewService.submitComment(this.reviewId(), this.commentForm.commentText().value()).subscribe({
+        next: res => {
+          if (res.success) {
+            this.commentIds.update(v => [res.commentId, ...v]);
+            this.numberOfComments.update(v => v ? ++v : 1);
+            this.commentForm.commentText().value.set("");
+          }
+          this.isSubmitting.set(false);
+        },
+        error: (err) => {
+          this.isSubmitting.set(false);
+          throw (err);
+        }
+      });
+    }
   }
 
 }

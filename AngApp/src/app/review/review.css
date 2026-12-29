@@ -56,24 +56,25 @@
     position: relative;
     height: 0;
     overflow: hidden;
-    margin: 16px 8px 8px 8px;
+    margin: 16px auto 8px;
     width: 100%;
     min-width: 320px;
     transition: all 250ms;
 }
+.comment-box mat-form-field{
+    width: 100%;
+    margin-top: 8px;
+}
 .comment-textarea{
     field-sizing: content;
-    min-height: 2.5rem; /* Sets the initial single-line height */
-    max-height: 8rem;  /* Optional: caps growth and enables scrolling */
-    resize: none;       /* Optional: hides the manual drag handle */
-    width: calc(100% - 48px);
+    min-height: 2.5rem;
+    max-height: 8rem;
+    resize: none;
+    width: 100%;
     border: 1px solid var(--mat-sys-outline);
     border-radius: 8px;
-    box-shadow: var(--mat-sys-level1);
-    margin: 16px 0;
     font: var(--mat-sys-body-large);
     display: block;
-    /*padding: 8px;*/
 }
 .comment-textarea:focus{
     all:none;
