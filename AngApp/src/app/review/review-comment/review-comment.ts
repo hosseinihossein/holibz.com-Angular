@@ -13,6 +13,7 @@ import { ProfileBrief } from '../../user-account/profile/profile';
 import { IdentityService } from '../../identity/identity-service';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmOperation, ConfirmOperationDataModel, ConfirmOperationResultModel } from '../../shared/dialogs/confirm-operation/confirm-operation';
+import { DocumentPageSharedService } from '../../document/document-page/document-page-shared-service';
 
 @Component({
   imports: [MatCardModule, RouterLink, NgOptimizedImage, MatIcon, DatePipe, MatMenu, MatMenuItem,
@@ -29,6 +30,7 @@ export class ReviewComment {
   readonly reviewService = inject(ReviewService);
   readonly profileService = inject(ProfileService);
   readonly dialog = inject(MatDialog);
+  readonly docPageSharedService = inject(DocumentPageSharedService);
 
   readonly commentInfoResource = httpResource<CommentInfo>(() =>
     this.commentId() ?
@@ -97,10 +99,12 @@ export class ReviewComment {
 
   readonly displayWaitSpinner = signal(false);
 
+  readonly isSubmitting = signal(false);
+
   constructor() { }
 
   deleteComment() {
-    if (!this.isMine()) return;
+    if (!this.isMine() || !this.docPageSharedService.docId()) return;
     this.dialog.open<ConfirmOperation, ConfirmOperationDataModel, ConfirmOperationResultModel>(
       ConfirmOperation, {
       data: {
@@ -112,7 +116,7 @@ export class ReviewComment {
     ).afterClosed().subscribe(result => {
       if (result?.confirmed) {
         this.displayWaitSpinner.set(true);
-        this.reviewService.deleteComment(this.commentId()).subscribe({
+        this.reviewService.deleteComment(this.commentId(), this.docPageSharedService.docId()!).subscribe({
           next: (res) => {
             if (res.success) {
               this.deleted.emit();
@@ -124,14 +128,34 @@ export class ReviewComment {
   }
 
   togglePinComment() {
-    if (this.commentInfo() && this.isMine()) {
-      this.reviewService.submitTogglePinComment(this.commentId()).subscribe({
-        next: res => {
-          if (res.success) {
-            this.isPinned.update(v => !v);
+    if (this.commentInfo() && this.isMine() && !this.isSubmitting()) {
+      this.isSubmitting.set(true);
+      if (this.isPinned()) {
+        this.reviewService.unPinComment(this.commentId()).subscribe({
+          next: res => {
+            if (res.success) {
+              this.isPinned.set(false);
+            }
+            this.isSubmitting.set(false);
+          },
+          error: err => {
+            this.isSubmitting.set(false);
           }
-        },
-      });
+        });
+      }
+      else {
+        this.reviewService.pinComment(this.commentId()).subscribe({
+          next: res => {
+            if (res.success) {
+              this.isPinned.set(true);
+            }
+            this.isSubmitting.set(false);
+          },
+          error: err => {
+            this.isSubmitting.set(false);
+          }
+        });
+      }
     }
   }
 

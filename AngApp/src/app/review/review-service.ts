@@ -67,28 +67,37 @@ export class ReviewService {
         );
     }
 
-    deleteComment(commentId: string) {
+    deleteComment(commentId: string, mainDocId: string) {
         let httpParams = new HttpParams()
-            .set('commentId', commentId);
+            .set('commentId', commentId)
+            .set('mainDocId', mainDocId);
         return this.httpClient.delete<{ success: boolean }>(
             "/api/Review/DeleteComment", { params: httpParams }
         );
     }
 
-    submitComment(reviewId: string, commentText: string) {
+    submitComment(reviewId: string, mainDocId: string, commentText: string) {
         let httpParams = new HttpParams()
             .set('reviewId', reviewId)
-            .set('commentText', commentText);
+            .set('commentText', commentText)
+            .set('mainDocId', mainDocId);
         return this.httpClient.post<{ success: boolean, commentId: string }>(
             "/api/Review/SubmitComment", httpParams
         );
     }
 
-    submitTogglePinComment(commentId: string) {
+    pinComment(commentId: string) {
         let httpParams = new HttpParams()
             .set('commentId', commentId);
         return this.httpClient.post<{ success: boolean }>(
-            "/api/Review/SubmitTogglePinComment", null, { params: httpParams }
+            "/api/Review/PinComment", null, { params: httpParams }
+        );
+    }
+    unPinComment(commentId: string) {
+        let httpParams = new HttpParams()
+            .set('commentId', commentId);
+        return this.httpClient.post<{ success: boolean }>(
+            "/api/Review/UnPinComment", null, { params: httpParams }
         );
     }
 }

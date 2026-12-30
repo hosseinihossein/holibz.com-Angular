@@ -13,6 +13,7 @@ import { IdentityService } from '../identity/identity-service';
 import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { form, FormField, maxLength, required } from '@angular/forms/signals';
+import { DocumentPageSharedService } from '../document/document-page/document-page-shared-service';
 
 @Component({
   imports: [MatIcon, MatIconButton, MatToolbar, MatButtonToggleGroup, MatButtonToggle, MatTooltip,
@@ -36,6 +37,7 @@ export class Review {
   //readonly dialog = inject(MatDialog);
   //readonly activatedRoute = inject(ActivatedRoute);
   private readonly snackBar = inject(MatSnackBar);
+  readonly docPageSharedService = inject(DocumentPageSharedService);
 
   readonly displayWaitSpinner = signal(false);
 
@@ -105,7 +107,7 @@ export class Review {
     commentText: "",
   });
   readonly commentForm = form(this.commentModel, (schemaPath) => {
-    maxLength(schemaPath.commentText, 400, { message: "Comment cannot be more than 400 characters." });
+    maxLength(schemaPath.commentText, 2000, { message: "Comment cannot be more than 2000 characters." });
   });
 
   readonly isSubmitting = signal(false);
@@ -317,11 +319,11 @@ export class Review {
   sendComment() {
     if (this.commentForm.commentText().valid()) {
       const commentText = this.commentForm.commentText().value().trim();
-      if (!commentText || this.isSubmitting()) {
+      if (!commentText || this.isSubmitting() || !this.docPageSharedService.docId()) {
         return;
       }
       this.isSubmitting.set(true);
-      this.reviewService.submitComment(this.reviewId(), this.commentForm.commentText().value()).subscribe({
+      this.reviewService.submitComment(this.reviewId(), this.docPageSharedService.docId()!, this.commentForm.commentText().value()).subscribe({
         next: res => {
           if (res.success) {
             this.commentIds.update(v => [res.commentId, ...v]);
